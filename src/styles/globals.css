@@ -2,7 +2,7 @@
 
 @layer theme, base, ui, components, utilities;
 @import 'tailwindcss';
-@import '@luztech/ui/tokens.css';
+@import '@luztech-development/ui/tokens.css';
 @import '@luztech-development/ui-theme/theme.css';
 @source not '../../packages';
 @source not '../../fixtures';

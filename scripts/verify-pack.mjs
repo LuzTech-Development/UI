@@ -26,8 +26,14 @@ try {
         '--pack-destination',
         dir
     ]);
-    const uiTarball = join(dir, 'luztech-ui-' + ui.version + '.tgz');
-    const file = join(dir, 'luztech-ui-build-' + pkg.version + '.tgz');
+    const uiTarball = join(
+        dir,
+        'luztech-development-ui-' + ui.version + '.tgz'
+    );
+    const file = join(
+        dir,
+        'luztech-development-ui-build-' + pkg.version + '.tgz'
+    );
     const files = execFileSync('tar', ['tzf', file], { encoding: 'utf8' })
         .trim()
         .split('\n');
@@ -54,7 +60,7 @@ try {
     );
     await writeFile(
         join(dir, 'pnpm-workspace.yaml'),
-        "overrides:\n  '@luztech/ui': 'file:" +
+        "overrides:\n  '@luztech-development/ui': 'file:" +
             uiTarball +
             "'\nallowBuilds:\n  sharp: true\n"
     );
@@ -63,10 +69,10 @@ try {
         stdio: 'inherit'
     });
     const smoke = `
- import {buildSite,defineSite} from '@luztech/ui-build'
- import {website} from '@luztech/ui-build/presets'
- import {luztech as astro} from '@luztech/ui-build/astro'
- import {luztech as vite} from '@luztech/ui-build/vite'
+ import {buildSite,defineSite} from '@luztech-development/ui-build'
+ import {website} from '@luztech-development/ui-build/presets'
+ import {luztech as astro} from '@luztech-development/ui-build/astro'
+ import {luztech as vite} from '@luztech-development/ui-build/vite'
  import {mkdir,writeFile,access} from 'node:fs/promises'
  const site=defineSite({extends:website(),name:'Example',origin:'https://demo.example',icon:false,manifest:false,openGraph:false,favicon:false})
  astro(site);vite(site)

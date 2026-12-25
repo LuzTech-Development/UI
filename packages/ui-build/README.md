@@ -1,11 +1,13 @@
-# @luztech/ui-build
+# @luztech-development/ui-build
+
+See the [GitHub Packages installation guide](https://github.com/LuzTech-Development/UI/blob/main/docs/packages.md) for scope mapping and authentication.
 
 Build-time metadata, icons and discovery for static Astro and Vite output. ESM with TypeScript declarations. The UI workspace consumes the local package directly.
 
 ```ts
 // site.config.ts
-import { defineSite } from '@luztech/ui-build';
-import { website } from '@luztech/ui-build/presets';
+import { defineSite } from '@luztech-development/ui-build';
+import { website } from '@luztech-development/ui-build/presets';
 
 export default defineSite({
     extends: website(),
@@ -18,7 +20,7 @@ export default defineSite({
 });
 ```
 
-Register `luztech(site)` from `@luztech/ui-build/astro` in Astro integrations or from `@luztech/ui-build/vite` in Vite plugins. The adapters process static HTML during builds and serve metadata and generated assets during development. Vite+ is tested alongside Vite. Production SSR is outside the scope of this package. Disable competing generators and remove public files that collide with generated outputs. Keep the output ledger under `node_modules/.cache/ui-build` for incremental builds. If you clear the cache, start with a clean output directory.
+Register `luztech(site)` from `@luztech-development/ui-build/astro` in Astro integrations or from `@luztech-development/ui-build/vite` in Vite plugins. The adapters process static HTML during builds and serve metadata and generated assets during development. Vite+ is tested alongside Vite. Production SSR is outside the scope of this package. Disable competing generators and remove public files that collide with generated outputs. Keep the output ledger under `node_modules/.cache/ui-build` for incremental builds. If you clear the cache, start with a clean output directory.
 
 ## Inputs and defaults
 
@@ -58,7 +60,7 @@ Import the default export from `virtual:luztech-assets` in an adapter project. F
 
 ```ts
 declare module 'virtual:luztech-assets' {
-    const assets: import('@luztech/ui-build').AssetMap<
+    const assets: import('@luztech-development/ui-build').AssetMap<
         typeof import('./site.config').default
     >;
     export default assets;

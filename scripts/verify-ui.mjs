@@ -42,7 +42,7 @@ try {
     ]);
     assert.equal(theme.publishConfig.registry, 'https://npm.pkg.github.com');
     assert.equal(theme.publishConfig.access, 'restricted');
-    const tar = join(dir, 'luztech-ui-' + ui.version + '.tgz');
+    const tar = join(dir, 'luztech-development-ui-' + ui.version + '.tgz');
     const files = execFileSync('tar', ['tzf', tar], { encoding: 'utf8' })
         .trim()
         .split('\n');
@@ -101,9 +101,9 @@ try {
             await writeFile(
                 join(root, 'src/pages/index.astro'),
                 `---
-import {LanguageSwitcher,Button,Card,Field,ErrorBox,Select} from '@luztech/ui/astro'
-import {SiteHead} from '@luztech/ui/metadata/astro'
-import '@luztech/ui/styles.css'
+import {LanguageSwitcher,Button,Card,Field,ErrorBox,Select} from '@luztech-development/ui/astro'
+import {SiteHead} from '@luztech-development/ui/metadata/astro'
+import '@luztech-development/ui/styles.css'
 ---
 <html><head><SiteHead locale="en-US" site={{name:'Sample',origin:'https://example.org'}} page={{title:'Demo'}} /></head>
 <body><Select id="city" label="City" options={[{value:'sp',label:'São Paulo'}]}/><Card><Button>Save</Button><Field id="email" label="Email" error="Required"/><ErrorBox>Notice</ErrorBox></Card>
@@ -112,7 +112,7 @@ import '@luztech/ui/styles.css'
             await writeFile(
                 join(root, 'src/pages/account.astro'),
                 `---
-import {SiteHead} from '@luztech/ui/metadata/astro'
+import {SiteHead} from '@luztech-development/ui/metadata/astro'
 ---
 <html><head><SiteHead site={{origin:'https://example.org',name:'App',openGraph:false}} locale="en-US" page={{title:'Account',description:'Information',image:'/internal.png',noIndex:true}} /></head><body></body></html>`
             );
@@ -149,9 +149,9 @@ import {SiteHead} from '@luztech/ui/metadata/astro'
                     `
  import {createElement as h} from 'react'
  import {renderToStaticMarkup} from 'react-dom/server'
- import {LocaleProvider,useLocale} from '@luztech/ui/i18n/react'
- import {usePageMetadata} from '@luztech/ui/metadata/react'
- import {Button} from '@luztech/ui/react'
+ import {LocaleProvider,useLocale} from '@luztech-development/ui/i18n/react'
+ import {usePageMetadata} from '@luztech-development/ui/metadata/react'
+ import {Button} from '@luztech-development/ui/react'
  import assert from 'node:assert/strict'
  function Demo(){const {locale,t}=useLocale();usePageMetadata(locale,t('submit'));return h(Button,null,t('submit'))}
  assert.match(renderToStaticMarkup(h(LocaleProvider,{config:{locales:['en-US'],defaultLocale:'en-US'},dictionaries:{'en-US':{submit:'Save'}}},h(Demo))),/data-ui-button="secondary".*>Save</)

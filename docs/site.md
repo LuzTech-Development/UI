@@ -24,8 +24,8 @@ For applications, only `/` and configured locale roots are public entry points b
 ## Minimal Console application
 
 ```ts
-import { defineSite } from '@luztech/ui-build';
-import { application } from '@luztech/ui-build/presets';
+import { defineSite } from '@luztech-development/ui-build';
+import { application } from '@luztech-development/ui-build/presets';
 
 export default defineSite({
     extends: application(),
@@ -48,8 +48,8 @@ The LuzTech defaults derive “LuzTech Console” as the title, “Console” as
 This expands the same configuration to show the override surface. The Console example keeps its dark application chrome, both localized entry points and a stable installation ID. The browser tab still follows the browser preference.
 
 ```ts
-import { defineSite } from '@luztech/ui-build';
-import { application } from '@luztech/ui-build/presets';
+import { defineSite } from '@luztech-development/ui-build';
+import { application } from '@luztech-development/ui-build/presets';
 
 export default defineSite({
     extends: application(),
@@ -121,8 +121,8 @@ Use `favicon: true` for the same behavior, or `favicon: { dark: 'color' }` to ch
 ## Minimal public website
 
 ```ts
-import { defineSite } from '@luztech/ui-build';
-import { website } from '@luztech/ui-build/presets';
+import { defineSite } from '@luztech-development/ui-build';
+import { website } from '@luztech-development/ui-build/presets';
 
 export default defineSite({
     extends: website(),
@@ -134,8 +134,8 @@ export default defineSite({
 ## Public website with custom crawl rules
 
 ```ts
-import { defineSite } from '@luztech/ui-build';
-import { website } from '@luztech/ui-build/presets';
+import { defineSite } from '@luztech-development/ui-build';
+import { website } from '@luztech-development/ui-build/presets';
 
 export default defineSite({
     extends: website(),

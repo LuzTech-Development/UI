@@ -1,4 +1,4 @@
-/** @type {import("@luztech/ui/i18n").LocaleConfig} */
+/** @type {import("@luztech-development/ui/i18n").LocaleConfig} */
 export const preferences = {
     locales: ['en-US', 'pt-BR'],
     defaultLocale: 'en-US',

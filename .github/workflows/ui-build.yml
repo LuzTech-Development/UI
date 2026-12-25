@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -43,6 +44,7 @@ jobs:
       - run: pnpm verify:ssg
       - run: dbus-run-session -- pnpm verify:dev
       - run: pnpm verify:pack
+      - run: pnpm verify:release
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify:browser
       - run: pnpm verify:controls

@@ -1,7 +1,7 @@
-import { faviconPlan } from '@luztech/ui-build';
+import { faviconPlan } from '@luztech-development/ui-build';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { defineIcon, pngFilename } from '@luztech/ui-build';
+import { defineIcon, pngFilename } from '@luztech-development/ui-build';
 
 test('only generated Wordmarks warn, regardless of their label', t => {
     const warning = t.mock.method(console, 'warn', () => {});

@@ -1,7 +1,7 @@
 {
   "name": "@luztech-development/ui-theme",
   "version": "0.1.0",
-  "description": "LuzTech color overrides for @luztech/ui",
+  "description": "LuzTech color overrides for @luztech-development/ui",
   "license": "MIT",
   "repository": {
     "type": "git",

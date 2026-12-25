@@ -8,7 +8,7 @@ import {
     MessageBar,
     Card,
     Icon
-} from '@luztech/ui/react';
+} from '@luztech-development/ui/react';
 export function ProjectDemo({ pt }: { pt: boolean }) {
     const [revision, refresh] = useState(0);
     const [city, setCity] = useState('rio');

@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '@/i18n';
 import { localePrefix, t } from '@/lib/i18n';
-import Button from '@luztech/ui/astro/Button';
+import Button from '@luztech-development/ui/astro/Button';
 import LanguageToggle from './LanguageToggle.astro';
 
 interface Props {
@@ -119,7 +119,7 @@ const isActive = (href: string) => {
 </header>
 
 <script>
-    import { bindDisclosure } from '@luztech/ui/behaviors';
+    import { bindDisclosure } from '@luztech-development/ui/behaviors';
     const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
     const menu = document.getElementById('mobile-menu');
     if (toggle && menu) bindDisclosure(toggle, menu);

@@ -8,7 +8,7 @@ export function luztech(site: SiteConfig): Plugin {
     const common = development(site);
     return {
         ...common,
-        name: '@luztech/ui-build',
+        name: '@luztech-development/ui-build',
         enforce: 'post',
         configResolved(resolved) {
             config = resolved;

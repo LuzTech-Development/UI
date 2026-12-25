@@ -11,17 +11,17 @@ import {
     validateMessages,
     translate,
     formatters
-} from '@luztech/ui/i18n';
-import { localePaths, staticPaths } from '@luztech/ui/i18n/astro';
-import { LocaleProvider, useLocale } from '@luztech/ui/i18n/react';
-import { describePage } from '@luztech/ui/metadata';
-import { usePageMetadata } from '@luztech/ui/metadata/react';
+} from '@luztech-development/ui/i18n';
+import { localePaths, staticPaths } from '@luztech-development/ui/i18n/astro';
+import { LocaleProvider, useLocale } from '@luztech-development/ui/i18n/react';
+import { describePage } from '@luztech-development/ui/metadata';
+import { usePageMetadata } from '@luztech-development/ui/metadata/react';
 import {
     Field,
     LanguageSwitcher,
     Button,
     InstallPrompt
-} from '@luztech/ui/react';
+} from '@luztech-development/ui/react';
 const config = {
     locales: ['en-US', 'pt-BR'],
     defaultLocale: 'en-US',
@@ -172,15 +172,15 @@ import {
     activeTab,
     pagination,
     languageLinks
-} from '@luztech/ui/navigation';
-import { icons } from '@luztech/ui/icons';
+} from '@luztech-development/ui/navigation';
+import { icons } from '@luztech-development/ui/icons';
 import {
     Navigation,
     Tabs,
     Modal,
     IconButton,
     MessageBar
-} from '@luztech/ui/react';
+} from '@luztech-development/ui/react';
 const items = [
     { id: 'one', label: 'One', icon: 'home' },
     { id: 'two', label: 'Two', disabled: true },

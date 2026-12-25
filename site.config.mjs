@@ -1,7 +1,7 @@
 // @ts-check
 import { preferences } from './src/i18n/preferences.mjs';
-import { defineSite } from '@luztech/ui-build';
-import { website } from '@luztech/ui-build/presets';
+import { defineSite } from '@luztech-development/ui-build';
+import { website } from '@luztech-development/ui-build/presets';
 
 // The catalog is produced here. Never fetch the previous deployment to build it.
 export default defineSite({

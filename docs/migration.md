@@ -1,6 +1,6 @@
 # From Typography to LuzTech UI
 
-**Status: proposal.** The repository is now UI. The deployed site, package layout and current licenses remain in place. Package names below are working names pending registry ownership checks. See [licensing boundaries](licensing.md) and [integration contracts](contracts.md).
+**Status: proposal.** The repository is now UI. The deployed site, package layout and current licenses remain in place. All three packages use the organization scope on [GitHub Packages](packages.md). See [licensing boundaries](licensing.md) and [integration contracts](contracts.md).
 
 ## Target workspace
 
@@ -8,7 +8,7 @@ Keep the Astro reference site and the libraries it documents in one pnpm workspa
 
 ```text
 apps/docs/                 Astro site at ui.luztech.dev.br
-packages/ui/               @luztech/ui
+packages/ui/               @luztech-development/ui
   i18n/                    locale model, dictionaries, URL helpers
   i18n/{astro,react}/      static routes and provider bindings
   metadata/                descriptors shared by HTML renderers
@@ -16,7 +16,7 @@ packages/ui/               @luztech/ui
   astro/                   unstyled Astro components
   react/                   unstyled React components
   tokens.css               neutral defaults and semantic variables
-packages/ui-build/         @luztech/ui-build
+packages/ui-build/         @luztech-development/ui-build
   presets/                 application and website defaults
   discovery/               route inventory, sitemap and robots.txt
   assets/                  catalog, integrity checks and local copies
@@ -31,13 +31,13 @@ fixtures/                  clean Astro and React consumers
 Start with two installable packages and a separately governed design directory. The color-only theme uses existing public MIT source and targets private GitHub Packages distribution. Registry visibility does not change source permissions. A consumer must be able to use the components with its own design and without fetching any LuzTech assets.
 
 ```ts
-import { Button } from '@luztech/ui/react';
-import { useLocale } from '@luztech/ui/i18n/react';
-import { SiteHead } from '@luztech/ui/metadata/astro';
-import { luztech } from '@luztech/ui-build/vite';
+import { Button } from '@luztech-development/ui/react';
+import { useLocale } from '@luztech-development/ui/i18n/react';
+import { SiteHead } from '@luztech-development/ui/metadata/astro';
+import { luztech } from '@luztech-development/ui-build/vite';
 ```
 
-Use explicit ESM exports and types per entry, ship Astro source components, and preserve CSS side effects. Keep framework peers optional and avoid a root barrel that loads both. The build package consumes the platform-neutral metadata and locale helpers. UI never imports Node, Sharp or Satori. Use public registry packages for generic code, verify scope availability and check for conflicting registry mappings before publishing.
+Use explicit ESM exports and types per entry, ship Astro source components, and preserve CSS side effects. Keep framework peers optional and avoid a root barrel that loads both. The build package consumes the platform-neutral metadata and locale helpers. UI never imports Node, Sharp or Satori. Distribute generic code publicly on GitHub Packages and keep the color theme private there.
 
 ## Migration sequence
 
@@ -69,7 +69,7 @@ Ship each stage independently. A stage is ready when its checks pass on a clean 
 - Implement [typed icon recipes](contracts.md#icon-recipes). Keep Clean and LuzTech as explicit sources. Compare generated Wordmarks against existing SVGs and PNGs before replacing any catalog inputs.
 - Resolve declared assets from local sources in this repository. Consumers may use the published catalog with an integrity lock. Never depend on the previous deployment to build this site.
 - Add social cards, touch icons and the manifest. Verify generated HTML without JavaScript, run offline with a populated cache and simulate corrupt input. See [acceptance tests](contracts.md#acceptance-tests).
-- Review the package contents and license inventory before publishing a prerelease. Test installs from an empty cache without organization credentials.
+- Review the package contents and license inventory before publishing a prerelease. Test local archives without credentials and verify registry installs using a read-only workflow token.
 
 ### 5. Adopt through templates and existing sites
 

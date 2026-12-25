@@ -1,5 +1,5 @@
 ---
-import { labels, type Locale } from '@luztech/ui/i18n';
+import { labels, type Locale } from '@luztech-development/ui/i18n';
 interface Props {
     locale: Locale;
     class?: string;
@@ -17,7 +17,7 @@ const { locale, class: className } = Astro.props;
     </details>
 </lt-install>
 <script>
-    import { bindInstall } from '@luztech/ui/install';
+    import { bindInstall } from '@luztech-development/ui/install';
     if (!customElements.get('lt-install'))
         customElements.define(
             'lt-install',
