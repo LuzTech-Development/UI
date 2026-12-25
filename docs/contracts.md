@@ -1,0 +1,103 @@
+# Integration contracts
+
+Proposed interfaces for the [migration](migration.md). These examples describe the intended API and are not yet installable.
+
+## One site configuration
+
+```ts
+import { defineLocales } from '@luztech/ui/i18n';
+
+export const site = {
+    origin: 'https://product.example',
+    name: 'Example',
+    locales: defineLocales({
+        supported: ['pt-BR', 'en-US'],
+        fallback: 'pt-BR',
+        storageKey: 'preferred-locale'
+    }),
+    title: { 'pt-BR': 'Início', 'en-US': 'Home' },
+    description: {
+        'pt-BR': 'Conheça o produto.',
+        'en-US': 'Explore the product.'
+    },
+    themeColor: '#242424',
+    backgroundColor: '#ffffff',
+    icon: './assets/product.svg',
+    install: { id: '/', scope: '/', startUrl: '/', display: 'standalone' }
+} as const;
+```
+
+Validate the deployment origin and base path at build time. Expose only public values to the client. Allow installation to be disabled per site.
+
+## Locale resolution
+
+| HTML, Intl and hreflang | Route | Open Graph |
+| ----------------------- | ----- | ---------- |
+| pt-BR                   | pt-br | pt_BR      |
+| en-US                   | en-us | en_US      |
+
+Prefer an explicit URL, then a saved choice, then the first supported browser language and finally the site fallback. Accept previously stored lowercase tags. Handle unavailable storage. Static rendering uses route and configuration only. Preserve the English default of this site. Templates can default to Portuguese.
+
+Validate dictionary keys and interpolation parameters across languages. Keep content local. Share component messages and Intl formatting helpers. Preserve base paths, trailing slash policy, safe query parameters and fragments when switching. Use explicit mappings for translated slugs. Never advertise missing translations. Support a single language without a switcher or prefix.
+
+## Astro static pages
+
+```astro
+---
+import { SiteHead } from '@luztech/ui/metadata/astro';
+import { LanguageSwitcher } from '@luztech/ui/astro';
+const { site, locale, page, alternates } = Astro.props;
+---
+
+<html lang={locale}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <SiteHead {site} {locale} {page} {alternates} />
+    </head>
+    <body>
+        <LanguageSwitcher {locale} {alternates} />
+        <main>
+            <slot />
+        </main>
+    </body>
+</html>
+```
+
+Use the same locale configuration for getStaticPaths and Astro routing. Keep root language links usable without JavaScript. Render canonical URLs without tracking parameters, reciprocal hreflang links, a valid x-default, localized Open Graph and Twitter cards. Allow article metadata and explicit editorial image overrides. Enable React islands only where needed.
+
+## React and Vite
+
+```ts
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { luztech } from '@luztech/ui-build/vite';
+import { site } from './site.config';
+
+export default defineConfig({
+    plugins: [
+        react(),
+        luztech({ site, indexing: false, routing: 'preference' })
+    ]
+});
+```
+
+Test Vite and Vite+ separately. The plugin injects safe public metadata into initial HTML via transformIndexHtml. A single SPA shell has one crawler-visible preview. Distinct previews require separate HTML responses or prerendered routes.
+
+Mount LocaleProvider with site.locales. Expose locale, setLocale, t and formatters through useLocale. Inject router bindings from the host. Update title and document language on navigation. Exclude login callbacks from automatic redirects. Never put session information, access tokens or private page data into social cards.
+
+## Images, vendoring and installation
+
+1. Accept a local file by default. For approved remote assets, discover variants through /icons.json. An explicit assets:update command writes URL, revision when available, SHA-256, MIME type, dimensions, license and destination into assets.lock.json. Review changes in a diff.
+2. During dev and build, resolve only declared inputs. Reuse the hash cache or fetch from an allowed HTTPS host. Check redirects, file size, format, integrity and destination containment. Fail on mismatch without rewriting the lock. Preserve immutable copies of critical inputs for offline recovery.
+3. Emit fingerprinted local URLs and a typed asset map. Use absolute URLs on the consumer origin for social images. Prefer an explicit page image, then a generated localized card, then a site fallback. Use local fonts with Satori and Sharp. Default to 1200 × 630 PNG with localized alt text and measured dimensions.
+4. Generate site.webmanifest with stable app ID across locales, name, short_name, lang, scoped start_url, display and colors. Produce 192 and 512 PNGs, separate maskable variants, SVG and PNG favicons and a 180px Apple touch icon. Add theme-color and Apple title metadata. Serve over HTTPS.
+5. Provide iOS share-menu instructions and show an Android install button only when supported. Keep service workers opt-in. Define cache lifetime, offline scope and logout behavior before enabling them. See [MDN installation guidance](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
+
+## Acceptance tests
+
+- Build and preview each fixture using packed packages. Inspect browser bundles for Node dependencies, unexpected branded resources and credentials.
+- Test a subpath, translated slug, missing translation, invalid locale, blocked storage and keyboard-only navigation.
+- Parse HTML with JavaScript disabled. Check duplicate tags, image sizes and MIME types. Verify missing files do not return the SPA shell.
+- Compare cold and offline cached builds. Corrupt one cached file and check rejection. Confirm vendored assets cause no cross-origin browser requests.
+- On iOS Safari and Android Chrome, add to home screen, launch, change language, sign in, sign out and reopen. Check icon crop, title, scope and callback behavior.

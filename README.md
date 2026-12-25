@@ -1,4 +1,4 @@
-# LuzTech Typography
+# LuzTech UI
 
 [![Astro](https://img.shields.io/badge/Astro-7-ff5d01?logo=astro&logoColor=white)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -9,6 +9,18 @@
 Official reference website for the LuzTech visual identity — icons, typography,
 licenses, and brand assets. Built with Astro and deployed to Azure Static Web
 Apps.
+
+## Design system roadmap
+
+This repository was previously named Typography. The reference site is the
+starting point for a shared Astro and React design system. The proposed
+packages are not published yet.
+
+- [Workspace structure and migration stages](docs/migration.md)
+- [Template examples and acceptance tests](docs/contracts.md)
+- [Licensing boundaries for code, themes and assets](docs/licensing.md)
+
+The roadmap does not change the [current licenses](#license).
 
 ## Live site
 
