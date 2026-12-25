@@ -4,30 +4,9 @@ Proposed interfaces for the [migration](migration.md). These examples describe t
 
 ## One site configuration
 
-```ts
-import { defineLocales } from '@luztech/ui/i18n';
+Use the [minimal or complete examples](site.md) to define a default export in site.config.ts. Both adapters consume the same configuration. Choose application() for authenticated products or website() for public sites. The [discovery contract](site.md#sitemap-and-robotstxt-contract) covers canonical URLs, sitemap generation and robots.txt.
 
-export const site = {
-    origin: 'https://product.example',
-    name: 'Example',
-    locales: defineLocales({
-        supported: ['pt-BR', 'en-US'],
-        fallback: 'pt-BR',
-        storageKey: 'preferred-locale'
-    }),
-    title: { 'pt-BR': 'Início', 'en-US': 'Home' },
-    description: {
-        'pt-BR': 'Conheça o produto.',
-        'en-US': 'Explore the product.'
-    },
-    themeColor: '#242424',
-    backgroundColor: '#ffffff',
-    icon: { source: './assets/product.svg', variants: ['color'] },
-    install: { id: '/', scope: '/', startUrl: '/', display: 'standalone' }
-} as const;
-```
-
-Validate the deployment origin and base path at build time. Expose only public values to the client. Allow installation to be disabled per site.
+Validate the deployment origin and base path at build time. Expose only public values to the client. Allow installation to be disabled with `manifest: false`.
 
 ## Locale resolution
 
@@ -41,6 +20,14 @@ Prefer an explicit URL, then a saved choice, then the first supported browser la
 Validate dictionary keys and interpolation parameters across languages. Keep content local. Share component messages and Intl formatting helpers. Preserve base paths, trailing slash policy, safe query parameters and fragments when switching. Use explicit mappings for translated slugs. Never advertise missing translations. Support a single language without a switcher or prefix.
 
 ## Astro static pages
+
+```ts
+import { defineConfig } from 'astro/config';
+import { luztech } from '@luztech/ui-build/astro';
+import site from './site.config';
+
+export default defineConfig({ integrations: [luztech(site)] });
+```
 
 ```astro
 ---
@@ -72,19 +59,16 @@ Use the same locale configuration for getStaticPaths and Astro routing. Keep roo
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { luztech } from '@luztech/ui-build/vite';
-import { site } from './site.config';
+import site from './site.config';
 
 export default defineConfig({
-    plugins: [
-        react(),
-        luztech({ site, indexing: false, routing: 'preference' })
-    ]
+    plugins: [react(), luztech(site)]
 });
 ```
 
 Test Vite and Vite+ separately. The plugin injects safe public metadata into initial HTML via transformIndexHtml. A single SPA shell has one crawler-visible preview. Distinct previews require separate HTML responses or prerendered routes.
 
-Mount LocaleProvider with site.locales. Expose locale, setLocale, t and formatters through useLocale. Inject router bindings from the host. Update title and document language on navigation. Exclude login callbacks from automatic redirects. Never put session information, access tokens or private page data into social cards.
+Mount LocaleProvider with the resolved locale configuration from site.i18n. Expose locale, setLocale, t and formatters through useLocale. Inject router bindings from the host. Update title and document language on navigation. Exclude login callbacks from automatic redirects. Never put session information, access tokens or private page data into social cards.
 
 ## Icon recipes
 

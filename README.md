@@ -17,6 +17,7 @@ starting point for a shared Astro and React design system. The proposed
 packages are not published yet.
 
 - [Workspace structure and migration stages](docs/migration.md)
+- [Site presets, Console examples, sitemap and robots.txt](docs/site.md)
 - [Template examples and acceptance tests](docs/contracts.md)
 - [Licensing boundaries for code, themes and assets](docs/licensing.md)
 
