@@ -24,7 +24,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "pnpm build && pnpm check:types && node --test test/*.test.mjs",
+    "test": "pnpm build && pnpm check:types && node --test --test-concurrency=1 test/*.test.mjs",
     "prepack": "pnpm build",
     "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2024 --skipLibCheck test/icons.types.ts"
   },
