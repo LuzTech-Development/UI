@@ -90,3 +90,12 @@ test('an explicit Wordmark favicon warns once for all outputs', t => {
     faviconPlan({ icon: { recipe: 'luztech-wordmark', text: 'Analytics' } });
     assert.equal(warn.mock.callCount(), 1);
 });
+
+test('true uses the complete default Clean plan for both schemes', () => {
+    const plan = faviconPlan(true);
+    assert.deepEqual(plan, faviconPlan());
+    assert.deepEqual(plan, faviconPlan({}));
+    assert.equal(plan.length, 3);
+    assert.equal(plan[0].icon.catalog, 'clean');
+    assert.deepEqual(plan[0].icon.variants, ['black', 'white']);
+});

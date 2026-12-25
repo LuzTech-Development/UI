@@ -1,7 +1,7 @@
 import { defineIcon, type IconSource, type IconVariant } from './icons.ts';
 
 export type Favicon =
-    | false
+    | boolean
     | {
           icon?: IconSource;
           light?: IconVariant;
@@ -10,14 +10,15 @@ export type Favicon =
 
 // Build plan for a recolorable SVG. The renderer supplies the PNG fallback
 // with an opaque contrasting background, independently of the SVG variants.
-export function faviconPlan(favicon: Favicon = {}, base = '/') {
+export function faviconPlan(favicon: Favicon = true, base = '/') {
     if (favicon === false) return [];
+    const options = favicon === true ? {} : favicon;
     const variants = {
-        light: favicon.light ?? 'black',
-        dark: favicon.dark ?? 'white'
+        light: options.light ?? 'black',
+        dark: options.dark ?? 'white'
     } as const;
     const icon = defineIcon({
-        ...(favicon.icon ?? { catalog: 'clean' }),
+        ...(options.icon ?? { catalog: 'clean' }),
         variants: [variants.light, variants.dark]
     });
     const prefix = base.replace(/\/+$/, '') + '/';
