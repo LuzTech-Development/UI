@@ -32,11 +32,11 @@ jobs:
       - name: Install image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y inkscape imagemagick fontconfig
+          sudo apt-get install -y inkscape imagemagick fontconfig dbus-daemon
       - name: Test package, types, Vite and Vite+
-        run: pnpm test:ui-build
+        run: dbus-run-session -- pnpm test:ui-build
       - name: Build and check the Astro site
-        run: pnpm build
+        run: dbus-run-session -- pnpm build
       - run: pnpm verify:ssg
-      - run: pnpm verify:dev
+      - run: dbus-run-session -- pnpm verify:dev
       - run: pnpm verify:pack

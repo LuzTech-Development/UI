@@ -30,7 +30,7 @@ Register `luztech(site)` from `@luztech/ui-build/astro` in Astro integrations or
 
 ## Brand inputs
 
-This package contains no brand assets. The site builds its own catalog first. A local `assets.directory` is relative to the project root and contains icons/clean.svg, icons/name.svg, background.png and fonts/SpaceGrotesk-VariableFont_wght.ttf. Only inputs required for selected outputs are read. Use trusted SVGs. PNG resizing and compositing use Sharp. Generated Wordmarks and cards require Inkscape with fontconfig. CI should pin the renderer.
+This package contains no brand assets. The site builds its own catalog first. A local `assets.directory` is relative to the project root and contains icons/clean.svg, icons/name.svg, background.png and fonts/SpaceGrotesk-VariableFont_wght.ttf. Only inputs required for selected outputs are read. Use trusted SVGs. PNG resizing and compositing use Sharp. Generated Wordmarks and cards require Inkscape with fontconfig. On headless Linux with no session bus, run the build under `dbus-run-session -- pnpm build` so Inkscape can initialize.
 
 The package ships SHA-256 pins for the standard remote inputs from https://ui.luztech.dev.br/icons.json. The first build downloads the required inputs. For extra icons, custom catalogs or changed upstream files, run `pnpm exec ui-build assets:update site.config.mjs` with a trusted configuration module, or call `await updateAssets(site)`. Review and commit `assets.lock.json`. A project lock supersedes the built-in pins. Downloads must stay on the catalog's HTTPS origin. Builds verify hashes and fail on mismatches. Persist `node_modules/.cache/ui-build` or supply a local directory for offline builds.
 
