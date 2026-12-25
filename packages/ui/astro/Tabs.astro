@@ -1,0 +1,118 @@
+---
+import Icon from './Icon.astro';
+import { activeTab, type Item } from '@luztech/ui/navigation';
+interface Props {
+    id: string;
+    label: string;
+    items: readonly Item[];
+    defaultValue?: string;
+    layout?: 'responsive' | 'horizontal';
+    class?: string;
+}
+const {
+    id,
+    label,
+    items,
+    defaultValue,
+    layout = 'responsive',
+    class: className
+} = Astro.props;
+const selected = activeTab(items, defaultValue);
+---
+
+<lt-tabs id={id} data-ui-tabs={layout} class={className}>
+    <div
+        role="tablist"
+        aria-label={label}
+        data-layout={layout}
+        data-ui-rail=""
+        aria-orientation={layout === 'responsive' ? 'vertical' : 'horizontal'}>
+        {items.map(item => (
+            <button
+                type="button"
+                role="tab"
+                id={id + '-' + item.id}
+                disabled={item.disabled}
+                aria-selected={item.id === selected}
+                tabindex={item.id === selected ? 0 : -1}
+                aria-controls={id + '-panel-' + item.id}
+                data-tab={item.id}>
+                {item.icon && <Icon name={item.icon} />}
+                <span>{item.label}</span>
+            </button>
+        ))}
+    </div>
+    {items.map(item => (
+        <div
+            role="tabpanel"
+            tabindex="0"
+            hidden={item.id !== selected}
+            id={id + '-panel-' + item.id}
+            aria-labelledby={id + '-' + item.id}>
+            <slot name={item.id} />
+        </div>
+    ))}
+</lt-tabs>
+<script>
+    import { bindTabs } from '@luztech/ui/behaviors';
+    if (!customElements.get('lt-tabs'))
+        customElements.define(
+            'lt-tabs',
+            class extends HTMLElement {
+                dispose?: () => void;
+                connectedCallback() {
+                    const list = this.querySelector<HTMLElement>(
+                        ':scope > [role=tablist]'
+                    )!;
+                    const buttons = Array.from(
+                        list.querySelectorAll<HTMLButtonElement>(
+                            'button[data-tab]'
+                        )
+                    );
+                    const items = buttons.map(b => ({
+                        id: b.dataset.tab!,
+                        label: b.textContent ?? '',
+                        disabled: b.disabled
+                    }));
+                    const select = (id: string) => {
+                        for (const button of buttons) {
+                            const active = button.dataset.tab === id;
+                            button.setAttribute(
+                                'aria-selected',
+                                String(active)
+                            );
+                            button.tabIndex = active ? 0 : -1;
+                            document.getElementById(
+                                button.getAttribute('aria-controls')!
+                            )!.hidden = !active;
+                        }
+                        this.dispatchEvent(
+                            new CustomEvent('ui-tab-change', {
+                                detail: { id },
+                                bubbles: true
+                            })
+                        );
+                    };
+                    const click = (e: MouseEvent) => {
+                        const button =
+                            e.target instanceof Element
+                                ? e.target.closest<HTMLButtonElement>(
+                                      'button[data-tab]'
+                                  )
+                                : null;
+                        if (button && !button.disabled)
+                            select(button.dataset.tab!);
+                    };
+                    const unbind = bindTabs(list, items, select);
+                    list.addEventListener('click', click);
+                    this.dispose = () => {
+                        unbind();
+                        list.removeEventListener('click', click);
+                    };
+                }
+                disconnectedCallback() {
+                    this.dispose?.();
+                }
+            }
+        );
+</script>

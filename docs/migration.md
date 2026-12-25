@@ -28,7 +28,7 @@ design/                    official theme, presets and brand sources
 fixtures/                  clean Astro and React consumers
 ```
 
-Start with two installable packages and a separately governed design directory. Consider a theme package only after its distribution terms are approved. A consumer must be able to use the components with its own design and without fetching any LuzTech assets.
+Start with two installable packages and a separately governed design directory. The color-only theme uses existing public MIT source and targets private GitHub Packages distribution. Registry visibility does not change source permissions. A consumer must be able to use the components with its own design and without fetching any LuzTech assets.
 
 ```ts
 import { Button } from '@luztech/ui/react';
@@ -61,7 +61,7 @@ Ship each stage independently. A stage is ready when its checks pass on a clean 
 - Start from src/lib/i18n.ts, src/i18n and src/layouts/Layout.astro. Move locale parsing and metadata construction first. Keep dictionaries, editorial rules and language defaults in each site.
 - Add Astro and React adapters. Test each from a packed tarball with the other framework absent. Test pure functions without a browser.
 - Port the existing language toggle first. Follow with Field, ErrorBox, Card and Button when two consumers agree on behavior. Keep authentication, permissions, product status mapping and navigation local.
-- Build documentation pages for foundations, icons, components, utilities, guides and brand rules. Show a neutral example beside the official theme, keyboard behavior, accessible names and both framework examples.
+- Keep developer documentation in the package READMEs. Test both adapters and themes under fixtures/ui. The public reference site is for people working with the brand. Do not add a developer component gallery to it.
 
 ### 4. Add the build pipeline
 

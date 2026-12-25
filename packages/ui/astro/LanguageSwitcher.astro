@@ -1,0 +1,39 @@
+---
+import { labels, type Locale, type Alternates } from '@luztech/ui/i18n';
+interface Props {
+    locale: Locale;
+    alternates: Alternates;
+    storageKey?: string;
+    queryKeys?: readonly string[];
+    label?: string;
+    class?: string;
+}
+const {
+    locale,
+    alternates,
+    label = labels[locale].language,
+    storageKey,
+    queryKeys = [],
+    class: className
+} = Astro.props;
+const targets = (Object.keys(alternates) as Locale[]).filter(
+    l => l !== locale && alternates[l]
+);
+---
+
+{targets.map(target => (
+    <a
+        class={className}
+        href={alternates[target]}
+        hreflang={target}
+        aria-label={label}
+        data-preferred-locale={target.toLowerCase()}
+        data-storage-key={storageKey}
+        data-ui-query={JSON.stringify(queryKeys)}>
+        <slot>{target}</slot>
+    </a>
+))}
+<script>
+    import { bindLanguageLinks } from '@luztech/ui/behaviors';
+    bindLanguageLinks(document);
+</script>

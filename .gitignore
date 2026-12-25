@@ -30,3 +30,4 @@ animations/
 .DS_Store
 *.dev.*
 *.log
+/packages/ui/src/icons.generated.ts

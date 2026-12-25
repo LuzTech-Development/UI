@@ -1,0 +1,26 @@
+{
+  "name": "@luztech-development/ui-theme",
+  "version": "0.1.0",
+  "description": "LuzTech color overrides for @luztech/ui",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LuzTech-Development/UI.git",
+    "directory": "packages/ui-theme"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "files": [
+    "theme.css",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./theme.css",
+    "./theme.css": "./theme.css"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

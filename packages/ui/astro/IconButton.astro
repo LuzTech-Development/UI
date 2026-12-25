@@ -1,0 +1,14 @@
+---
+import Button from './Button.astro';
+import type { ComponentProps } from 'astro/types';
+import type { IconName } from '@luztech/ui/icons';
+type Props = ComponentProps<typeof Button> & { icon: IconName; label: string };
+const { label, ...props } = Astro.props;
+---
+
+<Button
+    appearance="subtle"
+    {...props}
+    aria-label={label}
+    title={props.title ?? label}
+/>

@@ -1,0 +1,37 @@
+---
+import { labels, type Locale } from '@luztech/ui/i18n';
+interface Props {
+    locale: Locale;
+    class?: string;
+}
+const { locale, class: className } = Astro.props;
+---
+
+<lt-install>
+    <button hidden type="button" class={className}>
+        {labels[locale].install}
+    </button>
+    <details hidden class={className}>
+        <summary>{labels[locale].install}</summary>
+        <p>{labels[locale].ios}</p>
+    </details>
+</lt-install>
+<script>
+    import { bindInstall } from '@luztech/ui/install';
+    if (!customElements.get('lt-install'))
+        customElements.define(
+            'lt-install',
+            class extends HTMLElement {
+                dispose?: () => void;
+                connectedCallback() {
+                    this.dispose = bindInstall(
+                        this.querySelector('button')!,
+                        this.querySelector('details')!
+                    );
+                }
+                disconnectedCallback() {
+                    this.dispose?.();
+                }
+            }
+        );
+</script>

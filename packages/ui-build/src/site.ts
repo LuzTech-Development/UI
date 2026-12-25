@@ -1,7 +1,8 @@
 import type { application, website } from './presets.js';
 import type { Favicon } from './favicon.js';
 import type { IconConfig, IconSize, IconVariant } from './icons.js';
-export type Locale = 'pt-BR' | 'en-US';
+import type { Locale } from '@luztech/ui/i18n';
+export type { Locale };
 export type Text = string | Record<Locale, string>;
 type Feature<T> = boolean | T;
 export type Route = {

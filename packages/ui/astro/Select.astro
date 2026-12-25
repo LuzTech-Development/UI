@@ -1,0 +1,68 @@
+---
+import type { SelectProps } from '@luztech/ui/select';
+import Icon from './Icon.astro';
+type Props = SelectProps & { id: string; class?: string };
+const {
+    label,
+    options,
+    name,
+    id,
+    required,
+    disabled,
+    defaultValue,
+    searchable = true,
+    placeholder,
+    emptyText,
+    class: className
+} = Astro.props;
+---
+
+<lt-select
+    data-ui-select=""
+    data-searchable={String(searchable)}
+    class={className}>
+    <label for={id}>{label}</label>
+    <div data-ui-combo="">
+        <select
+            {id}
+            {name}
+            {required}
+            {disabled}
+            data-placeholder={placeholder}
+            data-empty={emptyText}>
+            {placeholder && (
+                <option hidden value="" selected={!defaultValue}>
+                    {placeholder}
+                </option>
+            )}
+            {options.map(o => (
+                <option
+                    value={o.value}
+                    selected={o.value === defaultValue}
+                    disabled={o.disabled}
+                    data-keywords={o.keywords}>
+                    {o.label}
+                </option>
+            ))}
+        </select>
+        <span data-ui-enhance=""></span>
+        <Icon name="chevronDown" size={16} />
+    </div>
+</lt-select>
+<script>
+    import { bindSelect } from '@luztech/ui/select';
+    if (!customElements.get('lt-select'))
+        customElements.define(
+            'lt-select',
+            class extends HTMLElement {
+                dispose?: () => void;
+                connectedCallback() {
+                    if (this.dataset.searchable === 'true')
+                        this.dispose = bindSelect(this);
+                }
+                disconnectedCallback() {
+                    this.dispose?.();
+                }
+            }
+        );
+</script>

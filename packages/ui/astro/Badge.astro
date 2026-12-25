@@ -1,0 +1,11 @@
+---
+import type { Tone } from '@luztech/ui/navigation';
+interface Props {
+    tone?: Tone;
+    class?: string;
+}
+---
+
+<span data-ui-badge={Astro.props.tone ?? 'neutral'} class={Astro.props.class}>
+    <slot />
+</span>

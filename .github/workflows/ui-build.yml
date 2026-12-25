@@ -28,6 +28,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:ui-build
+      - run: pnpm format:ui
+      - run: pnpm test:ui
+      - run: pnpm verify:ui
       - run: pnpm audit
       - name: Install image tools
         run: |
@@ -42,3 +45,4 @@ jobs:
       - run: pnpm verify:pack
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify:browser
+      - run: pnpm verify:controls
