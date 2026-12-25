@@ -34,10 +34,10 @@
   },
   "dependencies": {
     "parse5": "8.1.1",
-    "sharp": "0.35.5",
-    "@luztech-development/ui": "workspace:*"
+    "sharp": "0.35.5"
   },
   "peerDependencies": {
+    "@luztech-development/ui": "workspace:*",
     "astro": "^7.5.1",
     "vite": "^8.4.2"
   },
@@ -50,6 +50,7 @@
     }
   },
   "devDependencies": {
+    "@luztech-development/ui": "workspace:*",
     "@types/node": "24.19.2",
     "astro": "7.5.1",
     "typescript": "6.0.3",

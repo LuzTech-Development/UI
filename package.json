@@ -24,7 +24,9 @@
     "build:tools": "pnpm --filter @luztech-development/ui-build... build",
     "test:ui-build": "pnpm --filter @luztech-development/ui build && pnpm --filter @luztech-development/ui-build test",
     "verify:ssg": "node scripts/verify-ssg.mjs",
-    "verify:release": "node scripts/verify-release.mjs",
+    "version": "changeset version",
+    "release:check": "node scripts/verify-release.mjs check",
+    "verify:release": "node scripts/verify-versions.mjs && node scripts/verify-release.mjs",
     "verify:pack": "node scripts/verify-pack.mjs",
     "verify:dev": "node scripts/verify-dev.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
@@ -54,12 +56,13 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@luztech-development/ui": "workspace:*",
     "@luztech-development/ui-build": "workspace:*",
+    "@luztech-development/ui-theme": "workspace:*",
     "playwright": "^1.66.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "@luztech-development/ui": "workspace:*",
-    "@luztech-development/ui-theme": "workspace:*"
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

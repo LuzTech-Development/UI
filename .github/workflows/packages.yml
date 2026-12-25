@@ -3,15 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Check all archives, publish one version or verify a published version
+        description: Check, publish or verify all three packages at the same version
         type: choice
         options: [dry-run, publish, verify]
         default: dry-run
-        required: true
-      target:
-        description: Package for publish or verify
-        type: choice
-        options: [ui, ui-build, ui-theme]
         required: true
 
 permissions:
@@ -37,8 +32,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      TARGET: ${{ inputs.target }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,26 +46,15 @@ jobs:
           scope: '@luztech-development'
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:tools
-      - name: Prepare and validate a single archive
+      - name: Validate all three archives before any upload
         run: |
           mkdir "$RUNNER_TEMP/release"
-          node scripts/verify-release.mjs prepare "$TARGET" "$RUNNER_TEMP/release"
-      - name: Check existing visibility and dependencies before publishing
-        run: node scripts/verify-release.mjs before "$TARGET"
+          node scripts/verify-release.mjs prepare "$RUNNER_TEMP/release"
+      - name: Publish missing versions to GitHub Packages
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_AUTH_TOKEN: ${{ github.token }}
-      - name: Publish the validated archive to GitHub Packages
-        env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
-        run: |
-          case "$TARGET" in
-            ui-theme) access=restricted ;;
-            ui|ui-build) access=public ;;
-            *) exit 1 ;;
-          esac
-          cd "$RUNNER_TEMP/release"
-          npm publish ./*.tgz --ignore-scripts --registry=https://npm.pkg.github.com --access="$access"
+        run: node scripts/verify-release.mjs publish "$RUNNER_TEMP/release"
 
   consume:
     needs: publish
@@ -99,5 +81,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_AUTH_TOKEN: ${{ github.token }}
-          TARGET: ${{ inputs.target }}
-        run: node scripts/verify-release.mjs verify "$TARGET"
+        run: node scripts/verify-release.mjs verify

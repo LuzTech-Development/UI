@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
     realpathSync,
+    readdirSync,
     mkdtempSync,
     readFileSync,
     rmSync,
@@ -38,6 +39,9 @@ function consume(pkg, file) {
                 '--no-save',
                 '--cache',
                 join(cwd, 'cache'),
+                ...(pkg.name.endsWith('/ui-build')
+                    ? [uiName + '@' + version]
+                    : []),
                 file ?? pkg.name + '@' + pkg.version
             ],
             cwd
@@ -72,10 +76,28 @@ async function checkRegistry(key, before) {
             headers: { Authorization: 'Bearer ' + process.env.GH_TOKEN }
         }
     );
-    if (before && response.status === 404) return;
+    if (before && response.status === 404) return false;
     assert.equal(response.status, 200);
     const data = await response.json();
     assert.equal(data.repository?.full_name, repo);
+    if (before) {
+        // A retry may find a first public release awaiting its visibility change.
+        if (key === 'ui-theme') assert.equal(data.visibility, 'private');
+        const versions = JSON.parse(
+            execFileSync('npm', [
+                'view',
+                manifest(key).name,
+                'versions',
+                '--json',
+                '--registry',
+                registry
+            ])
+        );
+        const exists = [versions].flat().includes(version);
+        if (!exists && key !== 'ui-theme')
+            assert.equal(data.visibility, 'public');
+        return exists;
+    }
     assert.equal(
         data.visibility,
         key === 'ui-theme' ? 'private' : 'public',
@@ -111,11 +133,7 @@ function pack(key, dir) {
         assert.ok(
             !JSON.stringify(packed).includes('@luztech-development/ui-theme')
         );
-    if (key === 'ui-build')
-        assert.equal(
-            packed.dependencies['@luztech-development/ui'],
-            manifest('ui').version
-        );
+    if (key === 'ui-build') checkPeer(packed, version);
     run('npm', [
         'publish',
         file,
@@ -129,28 +147,93 @@ function pack(key, dir) {
     if (key !== 'ui-build') consume(pkg, file);
 }
 
-const [mode = 'dry-run', target, dir] = process.argv.slice(2);
-assert.ok(['dry-run', 'prepare', 'before', 'verify'].includes(mode));
+const uiName = manifest('ui').name;
+const version = manifest('ui').version;
+function checkPeer(pkg, expected) {
+    assert.equal(pkg.dependencies?.[uiName], undefined);
+    assert.equal(pkg.peerDependencies?.[uiName], expected);
+    assert.ok(!pkg.peerDependenciesMeta?.[uiName]?.optional);
+}
+
+function checkGroup() {
+    const config = JSON.parse(readFileSync('.changeset/config.json'));
+    const keys = readdirSync('packages', { withFileTypes: true })
+        .filter(d => d.isDirectory())
+        .map(d => d.name)
+        .sort();
+    assert.deepEqual(keys, targets);
+    assert.deepEqual(
+        config.fixed.map(group => group.sort()),
+        [targets.map(key => manifest(key).name).sort()]
+    );
+    assert.deepEqual(config.ignore, []);
+    assert.match(version, /^\d+\.\d+\.\d+$/);
+    for (const key of targets) {
+        const pkg = manifest(key);
+        assert.equal(pkg.name, '@luztech-development/' + key);
+        assert.equal(pkg.version, version, key + ' must match UI ' + version);
+        assert.ok(!pkg.private);
+        assert.deepEqual(pkg.publishConfig, {
+            registry,
+            access: key === 'ui-theme' ? 'restricted' : 'public'
+        });
+    }
+    checkPeer(manifest('ui-build'), 'workspace:*');
+    console.log('Verified coordinated release', version);
+}
+
+const [mode = 'dry-run', dir] = process.argv.slice(2);
+assert.ok(['check', 'dry-run', 'prepare', 'publish', 'verify'].includes(mode));
 assert.equal(JSON.parse(readFileSync('package.json')).private, true);
-if (mode !== 'dry-run') assert.ok(targets.includes(target));
-for (const key of mode === 'dry-run' ? targets : [target]) {
-    const pkg = manifest(key);
-    assert.equal(pkg.name, '@luztech-development/' + key);
-    assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
-    if (mode === 'verify' || mode === 'before') {
-        await checkRegistry(key, mode === 'before');
-        if (mode === 'verify') consume(pkg);
-        if (mode === 'before' && key === 'ui-build') {
-            await checkRegistry('ui', false);
-            consume(manifest('ui'));
+checkGroup();
+
+if (mode === 'publish') {
+    assert.equal(process.env.GITHUB_REPOSITORY, repo);
+    assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
+    assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch');
+    const existing = await Promise.all(
+        targets.map(key => checkRegistry(key, true))
+    );
+    for (const [i, key] of targets.entries()) {
+        if (existing[i]) {
+            console.log('Already published', key, version);
+            continue;
         }
-    } else if (mode === 'prepare') pack(key, dir);
-    else {
-        const temp = mkdtempSync(join(tmpdir(), 'ui-release-'));
+        const archive = join(
+            dir,
+            'luztech-development-' + key + '-' + version + '.tgz'
+        );
+        run(
+            'npm',
+            [
+                'publish',
+                archive,
+                '--ignore-scripts',
+                '--registry',
+                registry,
+                '--access',
+                manifest(key).publishConfig.access
+            ],
+            dir
+        );
+    }
+} else if (mode === 'verify') {
+    for (const key of targets) {
         try {
-            pack(key, temp);
-        } finally {
-            rmSync(temp, { recursive: true, force: true });
+            await checkRegistry(key, false);
+            consume(manifest(key));
+        } catch (error) {
+            console.error(key, error.message);
+            process.exitCode = 1;
         }
+    }
+} else if (mode === 'prepare' || mode === 'dry-run') {
+    const output =
+        mode === 'prepare' ? dir : mkdtempSync(join(tmpdir(), 'ui-release-'));
+    try {
+        for (const key of targets) pack(key, output);
+    } finally {
+        if (mode === 'dry-run')
+            rmSync(output, { recursive: true, force: true });
     }
 }
