@@ -1,5 +1,5 @@
 {
-  "name": "@luztech/ui-docs",
+  "name": "@luztech-development/ui-docs",
   "type": "module",
   "version": "0.1.0",
   "private": true,
@@ -21,14 +21,15 @@
     "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:tools": "pnpm --filter @luztech/ui-build... build",
-    "test:ui-build": "pnpm --filter @luztech/ui build && pnpm --filter @luztech/ui-build test",
+    "build:tools": "pnpm --filter @luztech-development/ui-build... build",
+    "test:ui-build": "pnpm --filter @luztech-development/ui build && pnpm --filter @luztech-development/ui-build test",
     "verify:ssg": "node scripts/verify-ssg.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
     "verify:pack": "node scripts/verify-pack.mjs",
     "verify:dev": "node scripts/verify-dev.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
     "format:ui-build": "prettier --check \"packages/ui-build/{src,test}/**/*.{ts,mjs}\" packages/ui-build/{package,tsconfig}.json packages/ui-build/README.md scripts/verify-*.mjs site.config.mjs astro.config.mjs docs/examples/site.routes.ts docs/{site,contracts}.md .github/workflows/ui-build.yml",
-    "test:ui": "pnpm --filter @luztech/ui test",
+    "test:ui": "pnpm --filter @luztech-development/ui test",
     "verify:ui": "node scripts/verify-ui.mjs",
     "format:ui": "prettier --check \"packages/ui/{astro,src,test,scripts}/**/*.{ts,tsx,astro,mjs}\" \"!**/icons.generated.ts\" packages/ui/{styles.css,tokens.css,README.md} packages/ui-theme/{theme.css,README.md,package.json}",
     "verify:controls": "node scripts/verify-controls.mjs"
@@ -53,12 +54,12 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@luztech/ui-build": "workspace:*",
+    "@luztech-development/ui-build": "workspace:*",
     "playwright": "^1.66.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "@luztech/ui": "workspace:*",
+    "@luztech-development/ui": "workspace:*",
     "@luztech-development/ui-theme": "workspace:*"
   }
 }

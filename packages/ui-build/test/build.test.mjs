@@ -16,9 +16,9 @@ import {
     defineSite,
     updateAssets,
     faviconPlan
-} from '@luztech/ui-build';
-import { website, application } from '@luztech/ui-build/presets';
-import { luztech } from '@luztech/ui-build/vite';
+} from '@luztech-development/ui-build';
+import { website, application } from '@luztech-development/ui-build/presets';
+import { luztech } from '@luztech-development/ui-build/vite';
 import sharp from 'sharp';
 
 const plain = {

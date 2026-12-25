@@ -1,6 +1,6 @@
 ---
 import IconButton from './IconButton.astro';
-import type { ModalOptions } from '@luztech/ui/navigation';
+import type { ModalOptions } from '@luztech-development/ui/navigation';
 type Props = ModalOptions & { id: string; class?: string };
 const {
     id,
@@ -51,7 +51,7 @@ const {
     )}
 </dialog>
 <script>
-    import { bindModal, setModalOpen } from '@luztech/ui/behaviors';
+    import { bindModal, setModalOpen } from '@luztech-development/ui/behaviors';
     const bound = new WeakSet<HTMLDialogElement>();
     document.addEventListener('click', event => {
         const id =

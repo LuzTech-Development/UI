@@ -2,7 +2,7 @@ import { pt } from './pt';
 import { en } from './en';
 
 import { preferences } from './preferences.mjs';
-import { localizedPath, type Locale as Tag } from '@luztech/ui/i18n';
+import { localizedPath, type Locale as Tag } from '@luztech-development/ui/i18n';
 export type Locale = Lowercase<Tag>;
 export const locales = preferences.locales.map(l => l.toLowerCase() as Locale);
 export const defaultLocale = preferences.defaultLocale.toLowerCase() as Locale;

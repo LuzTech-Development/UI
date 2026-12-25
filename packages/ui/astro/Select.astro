@@ -1,5 +1,5 @@
 ---
-import type { SelectProps } from '@luztech/ui/select';
+import type { SelectProps } from '@luztech-development/ui/select';
 import Icon from './Icon.astro';
 type Props = SelectProps & { id: string; class?: string };
 const {
@@ -50,7 +50,7 @@ const {
     </div>
 </lt-select>
 <script>
-    import { bindSelect } from '@luztech/ui/select';
+    import { bindSelect } from '@luztech-development/ui/select';
     if (!customElements.get('lt-select'))
         customElements.define(
             'lt-select',

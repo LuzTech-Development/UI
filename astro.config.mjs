@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
-import { luztech } from '@luztech/ui-build/astro';
+import { luztech } from '@luztech-development/ui-build/astro';
 import site from './site.config.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import { vitePluginEditframe } from '@editframe/vite-plugin';

@@ -1,0 +1,103 @@
+name: GitHub Packages
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Check all archives, publish one version or verify a published version
+        type: choice
+        options: [dry-run, publish, verify]
+        default: dry-run
+        required: true
+      target:
+        description: Package for publish or verify
+        type: choice
+        options: [ui, ui-build, ui-theme]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-packages-ui
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: inputs.operation != 'verify'
+    uses: ./.github/workflows/ui-build.yml
+
+  publish:
+    needs: checks
+    if: >-
+      inputs.operation == 'publish' &&
+      github.repository == 'LuzTech-Development/UI' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@luztech-development'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:tools
+      - name: Prepare and validate a single archive
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          node scripts/verify-release.mjs prepare "$TARGET" "$RUNNER_TEMP/release"
+      - name: Check existing visibility and dependencies before publishing
+        run: node scripts/verify-release.mjs before "$TARGET"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+      - name: Publish the validated archive to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TARGET" in
+            ui-theme) access=restricted ;;
+            ui|ui-build) access=public ;;
+            *) exit 1 ;;
+          esac
+          cd "$RUNNER_TEMP/release"
+          npm publish ./*.tgz --ignore-scripts --registry=https://npm.pkg.github.com --access="$access"
+
+  consume:
+    needs: publish
+    if: >-
+      !cancelled() &&
+      github.repository == 'LuzTech-Development/UI' &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.operation == 'verify' || needs.publish.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@luztech-development'
+      - name: Check visibility and install from an empty cache outside the workspace
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+        run: node scripts/verify-release.mjs verify "$TARGET"

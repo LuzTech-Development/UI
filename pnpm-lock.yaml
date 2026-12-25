@@ -230,10 +230,10 @@ importers:
       '@luztech-development/ui-theme':
         specifier: workspace:*
         version: link:packages/ui-theme
-      '@luztech/ui':
+      '@luztech-development/ui':
         specifier: workspace:*
         version: link:packages/ui
-      '@luztech/ui-build':
+      '@luztech-development/ui-build':
         specifier: workspace:*
         version: link:packages/ui-build
       playwright:
@@ -278,7 +278,7 @@ importers:
 
   packages/ui-build:
     dependencies:
-      '@luztech/ui':
+      '@luztech-development/ui':
         specifier: workspace:*
         version: link:../ui
       parse5:

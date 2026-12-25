@@ -1,5 +1,5 @@
-import { canonicalURL } from '@luztech/ui/metadata';
-import { parseLocale } from '@luztech/ui/i18n';
+import { canonicalURL } from '@luztech-development/ui/metadata';
+import { parseLocale } from '@luztech-development/ui/i18n';
 import { matchesGlob } from 'node:path';
 import {
     discoveryPlan,

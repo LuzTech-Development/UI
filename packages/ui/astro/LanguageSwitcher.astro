@@ -1,5 +1,9 @@
 ---
-import { labels, type Locale, type Alternates } from '@luztech/ui/i18n';
+import {
+    labels,
+    type Locale,
+    type Alternates
+} from '@luztech-development/ui/i18n';
 interface Props {
     locale: Locale;
     alternates: Alternates;
@@ -34,6 +38,6 @@ const targets = (Object.keys(alternates) as Locale[]).filter(
     </a>
 ))}
 <script>
-    import { bindLanguageLinks } from '@luztech/ui/behaviors';
+    import { bindLanguageLinks } from '@luztech-development/ui/behaviors';
     bindLanguageLinks(document);
 </script>

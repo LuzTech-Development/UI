@@ -23,7 +23,7 @@ Validate dictionary keys and interpolation parameters across languages. Keep con
 
 ```ts
 import { defineConfig } from 'astro/config';
-import { luztech } from '@luztech/ui-build/astro';
+import { luztech } from '@luztech-development/ui-build/astro';
 import site from './site.config';
 
 export default defineConfig({ integrations: [luztech(site)] });
@@ -31,8 +31,8 @@ export default defineConfig({ integrations: [luztech(site)] });
 
 ```astro
 ---
-import { SiteHead } from '@luztech/ui/metadata/astro';
-import { LanguageSwitcher } from '@luztech/ui/astro';
+import { SiteHead } from '@luztech-development/ui/metadata/astro';
+import { LanguageSwitcher } from '@luztech-development/ui/astro';
 const { site, locale, page, alternates } = Astro.props;
 ---
 
@@ -58,7 +58,7 @@ Use the same locale configuration for getStaticPaths and Astro routing. Keep roo
 ```ts
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { luztech } from '@luztech/ui-build/vite';
+import { luztech } from '@luztech-development/ui-build/vite';
 import site from './site.config';
 
 export default defineConfig({

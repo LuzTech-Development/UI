@@ -1,4 +1,4 @@
-import { defineIcon } from '@luztech/ui-build';
+import { defineIcon } from '@luztech-development/ui-build';
 
 export function typeChecks() {
     // @ts-expect-error Wordmarks require text.
@@ -27,8 +27,8 @@ import {
     assetMap,
     type AssetMap,
     faviconPlan
-} from '@luztech/ui-build';
-import { application } from '@luztech/ui-build/presets';
+} from '@luztech-development/ui-build';
+import { application } from '@luztech-development/ui-build/presets';
 const site = defineSite({
     extends: application(),
     name: 'Demo',

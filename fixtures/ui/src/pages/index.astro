@@ -12,10 +12,10 @@ import {
     Card,
     Spinner,
     Skeleton
-} from '@luztech/ui/astro';
-import { icons } from '@luztech/ui/icons';
+} from '@luztech-development/ui/astro';
+import { icons } from '@luztech-development/ui/icons';
 import { ProjectDemo } from '../ProjectDemo';
-import '@luztech/ui/styles.css';
+import '@luztech-development/ui/styles.css';
 import '@luztech-development/ui-theme/theme.css';
 const pt = Astro.url.searchParams.get('lang') === 'pt';
 const items = [
@@ -98,7 +98,7 @@ const effects = ['fade', 'slide', 'scale', 'pulse', 'spin'] as const;
                     </Card>
                     <code>
                         import {'{ Button, Field, Badge, MessageBar }'} from
-                        '@luztech/ui/astro'
+                        '@luztech-development/ui/astro'
                     </code>
                     <Modal
                         id="create-demo"

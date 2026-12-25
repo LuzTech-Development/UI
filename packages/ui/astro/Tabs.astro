@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { activeTab, type Item } from '@luztech/ui/navigation';
+import { activeTab, type Item } from '@luztech-development/ui/navigation';
 interface Props {
     id: string;
     label: string;
@@ -54,7 +54,7 @@ const selected = activeTab(items, defaultValue);
     ))}
 </lt-tabs>
 <script>
-    import { bindTabs } from '@luztech/ui/behaviors';
+    import { bindTabs } from '@luztech-development/ui/behaviors';
     if (!customElements.get('lt-tabs'))
         customElements.define(
             'lt-tabs',

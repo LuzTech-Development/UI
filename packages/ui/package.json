@@ -1,5 +1,5 @@
 {
-  "name": "@luztech/ui",
+  "name": "@luztech-development/ui",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
@@ -8,6 +8,10 @@
     "type": "git",
     "url": "https://github.com/LuzTech-Development/UI.git",
     "directory": "packages/ui"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
   },
   "files": [
     "dist",

@@ -8,7 +8,7 @@ export function luztech(site: SiteConfig): AstroIntegration {
     let root: string, base: string;
     let routes: Route[] = [];
     return {
-        name: '@luztech/ui-build',
+        name: '@luztech-development/ui-build',
         hooks: {
             'astro:config:setup': ({
                 updateConfig,

@@ -75,7 +75,7 @@ export function development(
         return outputs.get(resolve(dir, file))?.toString() ?? html ?? '';
     }
     return {
-        name: '@luztech/ui-build:assets',
+        name: '@luztech-development/ui-build:assets',
         configResolved(config) {
             root = config.root;
             base = config.base;

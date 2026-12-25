@@ -1,4 +1,4 @@
-import { Field, Card } from '@luztech/ui/react';
+import { Field, Card } from '@luztech-development/ui/react';
 import { useState } from 'react';
 
 interface FontPreviewProps {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { application, website } from '@luztech/ui-build/presets';
-import { discoveryPlan, defineSite } from '@luztech/ui-build';
+import { application, website } from '@luztech-development/ui-build/presets';
+import { discoveryPlan, defineSite } from '@luztech-development/ui-build';
 
 const app = defineSite({
     extends: application(),
