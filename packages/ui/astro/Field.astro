@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import ErrorBox from './ErrorBox.astro';
+type Props = HTMLAttributes<'input'> & {
+    id: string;
+    label: string;
+    error?: string;
+};
+const { id, label, error, ...props } = Astro.props;
+const description =
+    [props['aria-describedby'], error && id + '-error']
+        .filter(Boolean)
+        .join(' ') || undefined;
+---
+
+<label for={id}>{label}</label>
+<input
+    {...props}
+    id={id}
+    aria-describedby={description}
+    aria-invalid={error ? 'true' : props['aria-invalid']}
+/>
+{error && <ErrorBox id={id + '-error'}>{error}</ErrorBox>}

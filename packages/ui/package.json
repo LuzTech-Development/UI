@@ -1,0 +1,59 @@
+{
+  "name": "@luztech/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Framework-neutral locale and metadata helpers with optional Astro and React components",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LuzTech-Development/UI.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist",
+    "astro",
+    "tokens.css",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "**/*.astro"
+  ],
+  "exports": {
+    "./i18n": "./dist/i18n.js",
+    "./i18n/astro": "./dist/i18n-astro.js",
+    "./i18n/react": "./dist/i18n-react.js",
+    "./metadata": "./dist/metadata.js",
+    "./metadata/react": "./dist/metadata-react.js",
+    "./react": "./dist/react.js",
+    "./astro": "./astro/index.ts",
+    "./metadata/astro": "./astro/metadata.ts",
+    "./tokens.css": "./tokens.css",
+    "./install": "./dist/install.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test test/*.test.mjs",
+    "prepack": "pnpm build"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.1",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "astro": "^7.5.1"
+  }
+}

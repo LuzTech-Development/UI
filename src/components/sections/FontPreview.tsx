@@ -1,3 +1,4 @@
+import { Field, Card } from '@luztech/ui/react';
 import { useState } from 'react';
 
 interface FontPreviewProps {
@@ -19,10 +20,9 @@ export function FontPreview({ labels, weights, sizes }: FontPreviewProps) {
         <div className="space-y-8">
             {/* Input */}
             <div>
-                <label className="stamp-num text-ink-muted mb-2 block">
-                    {labels.title}
-                </label>
-                <input
+                <Field
+                    label={labels.title}
+                    labelClassName="stamp-num text-ink-muted mb-2 block"
                     type="text"
                     value={text}
                     onChange={e => setText(e.target.value)}
@@ -32,7 +32,7 @@ export function FontPreview({ labels, weights, sizes }: FontPreviewProps) {
             </div>
 
             {/* Weights */}
-            <div className="bg-ink-soft rounded-xl border border-white/8 p-6 md:p-8">
+            <Card className="bg-ink-soft rounded-xl border border-white/8 p-6 md:p-8">
                 <h3 className="text-xl font-bold">{labels.weightsTitle}</h3>
                 <div className="mt-6 space-y-4">
                     {weights.map(w => (
@@ -50,10 +50,10 @@ export function FontPreview({ labels, weights, sizes }: FontPreviewProps) {
                         </div>
                     ))}
                 </div>
-            </div>
+            </Card>
 
             {/* Sizes */}
-            <div className="bg-ink-soft rounded-xl border border-white/8 p-6 md:p-8">
+            <Card className="bg-ink-soft rounded-xl border border-white/8 p-6 md:p-8">
                 <h3 className="text-xl font-bold">{labels.sizesTitle}</h3>
                 <div className="mt-6 space-y-4">
                     {sizes.map(s => (
@@ -69,7 +69,7 @@ export function FontPreview({ labels, weights, sizes }: FontPreviewProps) {
                         </div>
                     ))}
                 </div>
-            </div>
+            </Card>
         </div>
     );
 }

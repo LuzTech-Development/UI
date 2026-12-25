@@ -19,7 +19,7 @@ export default defineConfig({
     defaultLocale: site.i18n.defaultLocale.toLowerCase(),
     locales: site.i18n.locales.map(locale => locale.toLowerCase()),
     routing: {
-      prefixDefaultLocale: true,
+      prefixDefaultLocale: site.i18n.prefixDefaultLocale ?? true,
       redirectToDefaultLocale: false
     }
   },

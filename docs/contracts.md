@@ -1,6 +1,6 @@
 # Integration contracts
 
-The [ui-build package](../packages/ui-build/README.md) is available locally. Runtime components and hooks remain part of the [migration proposal](migration.md).
+The [ui-build package](../packages/ui-build/README.md) is available locally. The first [runtime components and hooks](../packages/ui/README.md) are available alongside it. See the [migration proposal](migration.md) for subsequent stages.
 
 ## One site configuration
 

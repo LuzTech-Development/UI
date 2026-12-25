@@ -52,6 +52,7 @@ export function documentInfo(html: string) {
         lang: attr(root, 'lang'),
         canonical: canonical && attr(canonical, 'href'),
         themeColor: content('theme-color'),
+        article: content('og:type') === 'article',
         image: content('og:image'),
         width: Number(content('og:image:width')) || undefined,
         height: Number(content('og:image:height')) || undefined,
@@ -231,7 +232,13 @@ export function render(
     if (site.openGraph !== false && !p.error) {
         const og = options(site.openGraph);
         const social = socialText(site, p, doc, base);
-        meta('og:type', og.type ?? 'website');
+        meta(
+            'og:type',
+            og.type ??
+                (doc.article && site.extends.cards === 'page'
+                    ? 'article'
+                    : 'website')
+        );
         meta('og:site_name', og.siteName ?? site.name);
         meta('og:locale', p.locale.replace('-', '_'));
         for (const t of siblings)

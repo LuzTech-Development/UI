@@ -565,3 +565,12 @@ test('Vite dev keeps noindex across navigation and evicts obsolete shards', asyn
         await server.close();
     }
 });
+
+test('page article metadata survives website processing without entering application previews', async t => {
+    const f = await setup(t, '<meta property="og:type" content="article">');
+    const openGraph = { image: { source: '/card.png' } };
+    await f.run({ openGraph });
+    assert.match(await f.read(), /property="og:type" content="article"/);
+    await f.run({ openGraph, extends: application() });
+    assert.match(await f.read(), /property="og:type" content="website"/);
+});

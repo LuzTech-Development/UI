@@ -18,6 +18,15 @@ try {
         '--pack-destination',
         dir
     ]);
+    const ui = JSON.parse(await readFile('packages/ui/package.json', 'utf8'));
+    execFileSync('pnpm', [
+        '--filter',
+        ui.name,
+        'pack',
+        '--pack-destination',
+        dir
+    ]);
+    const uiTarball = join(dir, 'luztech-ui-' + ui.version + '.tgz');
     const file = join(dir, 'luztech-ui-build-' + pkg.version + '.tgz');
     const files = execFileSync('tar', ['tzf', file], { encoding: 'utf8' })
         .trim()
@@ -45,7 +54,9 @@ try {
     );
     await writeFile(
         join(dir, 'pnpm-workspace.yaml'),
-        'allowBuilds:\n  sharp: true\n'
+        "overrides:\n  '@luztech/ui': 'file:" +
+            uiTarball +
+            "'\nallowBuilds:\n  sharp: true\n"
     );
     execFileSync('pnpm', ['install', '--prefer-offline'], {
         cwd: dir,

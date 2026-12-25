@@ -1,3 +1,5 @@
+import { canonicalURL } from '@luztech/ui/metadata';
+import { parseLocale } from '@luztech/ui/i18n';
 import { matchesGlob } from 'node:path';
 import {
     discoveryPlan,
@@ -25,7 +27,7 @@ export function page(site: SiteConfig, route: Route, base: string) {
     const prefix =
         site.i18n === false
             ? undefined
-            : locales.find(l => l.toLowerCase() === path.split('/')[1]);
+            : parseLocale(path.split('/')[1], locales);
     const locale = route.locale ?? prefix ?? defaultLocale;
     const slug = prefix ? path.slice(prefix.length + 1) || '/' : path;
     const group =
@@ -43,14 +45,8 @@ export function page(site: SiteConfig, route: Route, base: string) {
         !error;
     const exclude = options(site.sitemap).exclude ?? [];
     const url = new URL(base + path.slice(1), site.origin).href;
-    const canonical = new URL(route.canonical ?? url, url);
-    if (!['https:', 'http:'].includes(canonical.protocol))
-        throw new Error('Invalid canonical URL');
-    canonical.hash = '';
-    for (const key of [...canonical.searchParams.keys()])
-        if (/^(utm_|fbclid$|gclid$)/i.test(key))
-            canonical.searchParams.delete(key);
-    const alias = canonical.href !== url;
+    const canonicalUrl = canonicalURL(route.canonical ?? url, url);
+    const alias = canonicalUrl !== url;
     const listed =
         indexable &&
         !alias &&
@@ -63,7 +59,7 @@ export function page(site: SiteConfig, route: Route, base: string) {
         );
     return {
         discoverable,
-        canonicalUrl: canonical.href,
+        canonicalUrl,
         alias,
         ...route,
         path,

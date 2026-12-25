@@ -1,4 +1,5 @@
 // @ts-check
+import { preferences } from './src/i18n/preferences.mjs';
 import { defineSite } from '@luztech/ui-build';
 import { website } from '@luztech/ui-build/presets';
 
@@ -7,7 +8,7 @@ export default defineSite({
   extends: website(),
   name: 'Typography',
   origin: 'https://ui.luztech.dev.br',
-  i18n: { locales: ['en-US', 'pt-BR'], defaultLocale: 'en-US' },
+  i18n: preferences,
   theme: { color: '#0a0d10', background: '#0a0d10', colorScheme: 'dark' },
   assets: { directory: 'public' },
   icon: {

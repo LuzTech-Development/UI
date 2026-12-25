@@ -1,0 +1,14 @@
+@layer ui {
+    :where(:root) {
+        --ui-surface: Canvas;
+        --ui-text: CanvasText;
+        --ui-accent: LinkText;
+        --ui-focus: Highlight;
+        --ui-radius: 0.375rem;
+        --ui-space: 0.5rem;
+    }
+    :where([data-ui] :focus-visible) {
+        outline: 2px solid var(--ui-focus);
+        outline-offset: 2px;
+    }
+}

@@ -13,9 +13,10 @@ Apps.
 ## Design system roadmap
 
 This repository was previously named Typography. The reference site is the
-starting point for a shared Astro and React design system. The first workspace package, [@luztech/ui-build](packages/ui-build/README.md),
-runs on the static output of this site. It is consumed locally. The other
-packages are still proposals.
+starting point for a shared Astro and React design system. The site consumes two local workspace packages.
+[@luztech/ui](packages/ui/README.md) provides neutral runtime components, language utilities
+and metadata. [@luztech/ui-build](packages/ui-build/README.md) processes static output.
+Both packages are tested from packed archives before publication.
 
 - [Workspace structure and migration stages](docs/migration.md)
 - [Site presets, Console examples, sitemap and robots.txt](docs/site.md)

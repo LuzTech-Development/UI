@@ -72,6 +72,67 @@ try {
                     : selected[0].mean < 35
             );
         }
+        const origin = new URL(url).origin;
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        page.setDefaultTimeout(10000);
+        await page.goto(origin + '/en-us/font/?token=secret#sample');
+        const input = page.locator('input[type=text]').first();
+        await input.waitFor();
+        await page.waitForSelector('astro-island:not([ssr])');
+        assert.ok(await input.evaluate(el => el.labels.length === 1));
+        await input.fill('Hello UI');
+        await page.getByText('Hello UI', { exact: true }).first().waitFor();
+        const toggle = page.locator('a[data-preferred-locale]:visible').first();
+        await toggle.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForURL(origin + '/pt-br/font/#sample');
+        assert.equal(
+            await page.evaluate(() => localStorage.getItem('preferred-locale')),
+            'pt-br'
+        );
+        await page.goto(origin + '/');
+        await page.waitForURL(origin + '/pt-br/');
+        await page.waitForFunction(
+            () => customElements.get('lt-install') !== undefined
+        );
+        const prompt = page.locator('lt-install button');
+        assert.equal(await prompt.isVisible(), false);
+        await page.evaluate(() => {
+            const event = new Event('beforeinstallprompt', {
+                cancelable: true
+            });
+            event.prompt = async () => {
+                document.body.dataset.prompt = 'yes';
+            };
+            window.dispatchEvent(event);
+        });
+        await prompt.click();
+        assert.equal(
+            await page.locator('body').getAttribute('data-prompt'),
+            'yes'
+        );
+        assert.equal(await prompt.isVisible(), false);
+        assert.deepEqual(errors, []);
+        const blocked = await browser.newPage({ locale: 'pt-BR' });
+        await blocked.addInitScript(() =>
+            Object.defineProperty(window, 'localStorage', {
+                get() {
+                    throw Error('disabled');
+                }
+            })
+        );
+        await blocked.goto(origin + '/');
+        await blocked.waitForURL(origin + '/pt-br/', { timeout: 10000 });
+        const plain = await browser.newPage({ javaScriptEnabled: false });
+        await plain.goto(origin + '/');
+        for (const lang of ['en-us', 'pt-br'])
+            assert.ok(
+                await plain.locator('a[href$="/' + lang + '/"]').isVisible()
+            );
+        console.log(
+            'Verified language selection, blocked storage, no-JS links, React hydration and install prompt'
+        );
         console.log(
             'Verified Chromium favicon media selection and rendered contrast across theme changes'
         );
