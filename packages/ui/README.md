@@ -1,6 +1,6 @@
 # @luztech/ui
 
-Neutral Astro and React controls, language tools and page metadata. The MIT package contains no logos, font files, official theme, build plugin or Node dependencies. Import the entry points you use. Astro and React are optional peers. No global stylesheet is required.
+Fluent 2 Astro and React controls, language tools and page metadata. The MIT package contains no logos, font files, official theme, build plugin or Node dependencies. Import the entry points you use. Astro and React are optional peers. No global stylesheet is required.
 
 ## Language configuration
 
@@ -101,10 +101,118 @@ export function App() {
 
 For a router, supply its current `locale` and a `navigate(locale)` callback. The provider never redirects by itself. The hook exposes `setLocale`, `t`, `format.date` and `format.number`. Dictionaries have flat string keys. Placeholder names such as `{name}` must agree across translations. Pass values with `t('welcome', { name })`.
 
-## Components and verification
+## Fluent 2 controls
 
-Both adapters export Button, Card, Field, ErrorBox, LanguageSwitcher and InstallPrompt. Button defaults to a non-submitting button. Field connects the label, error message and existing description. InstallPrompt uses the native install event when available and shows share instructions on iOS. Omit it for sites without a manifest. No service worker is registered.
+The public adapters use Microsoft [Fluent 2](https://fluent2.microsoft.design/), with web light and dark values generated from `@fluentui/tokens` and regular and filled paths from [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons). The controls share DOM behavior across Astro and React. They do not require a FluentProvider, CSS-in-JS runtime or a second framework. See [third-party notices](THIRD-PARTY.md).
 
-Use class names and slots or children to supply presentation. Import `@luztech/ui/tokens.css` to opt into neutral CSS variables and focus outlines inside a `data-ui` container.
+Import `@luztech/ui/styles.css` once to style the controls. For Tailwind, declare `@layer theme, base, ui, components, utilities;` before the imports. To use only the CSS variables import `@luztech/ui/tokens.css`. Set `data-ui-theme="dark"` or `"light"` on a subtree to change its palette. The default is light. No official brand files or theme dependency ship in the public package.
+
+Both adapters export the following controls. For Astro pages with only a few components, prefer individual imports such as `import Button from '@luztech/ui/astro/Button'` to avoid bundling scripts for unused controls.
+
+| Controls                          | Behavior                                                                                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navigation, Tabs                  | Route links with aria-current or an interactive tablist with roving focus, arrow keys, Home and End. A vertical rail becomes a bottom bar below 768px.                                 |
+| Modal                             | Native modal focus management, Escape, backdrop press and release, nested dialogs, scrollable content, visible actions, mobile safe areas and animated close.                          |
+| Button, IconButton, Icon          | Primary, secondary, outline, subtle, transparent and danger actions. Loading disables submission. Icon-only controls require a label. Use the typed IconName from `@luztech/ui/icons`. |
+| Select, Field                     | Labeled native form controls. Select adds accent-insensitive search, option keywords and keyboard navigation with JavaScript. Field associates errors and descriptions.                |
+| Card, Badge, ErrorBox, MessageBar | Content grouping and status feedback. Pass semantic tones and keep business status mappings in the host.                                                                               |
+| Spinner, Skeleton                 | Loading indicators. Provide a localized label for the spinner.                                                                                                                         |
+| LanguageSwitcher, InstallPrompt   | Locale links, saved choices and capability-dependent installation.                                                                                                                     |
+
+### React
+
+```tsx
+import { useState } from 'react';
+import { Button, Modal, Select, Tabs } from '@luztech/ui/react';
+import '@luztech/ui/styles.css';
+
+export function Editor() {
+    const [open, setOpen] = useState(false);
+    const [city, setCity] = useState('sp');
+    return (
+        <>
+            <Tabs
+                label="Workspace"
+                items={[
+                    { id: 'home', label: 'Home', icon: 'home' },
+                    { id: 'settings', label: 'Settings', icon: 'settings' }
+                ]}>
+                {id =>
+                    id === 'settings' ? (
+                        <Button
+                            icon="edit"
+                            appearance="primary"
+                            onClick={() => setOpen(true)}>
+                            Edit
+                        </Button>
+                    ) : (
+                        <p>Home</p>
+                    )
+                }
+            </Tabs>
+            <Modal
+                open={open}
+                onClose={() => setOpen(false)}
+                title="Location"
+                columns={2}
+                aside={<p>{city}</p>}
+                mobile="drawer"
+                footer={<Button onClick={() => setOpen(false)}>Done</Button>}>
+                <Select
+                    label="City"
+                    name="city"
+                    value={city}
+                    onChange={setCity}
+                    options={[
+                        { value: 'sp', label: 'São Paulo' },
+                        { value: 'rio', label: 'Rio de Janeiro' }
+                    ]}
+                />
+            </Modal>
+        </>
+    );
+}
+```
+
+Keep Modal mounted while `open` changes to animate its exit. Choose `mobile="fullscreen"` for long forms or `"center"` for compact confirmations. Keep the default drawer for short tasks. Pass `dismissible={false}` only with an explicit close action. The host owns unsaved-change confirmation. Use `layout="horizontal"` for inline tabs. Wrap standalone Navigation and its adjacent content in an element with `data-ui-shell`.
+
+### Astro
+
+```astro
+---
+import { Button, Modal, Select } from '@luztech/ui/astro';
+import '@luztech/ui/styles.css';
+---
+
+<Button icon="settings" data-ui-open="settings">
+    Settings
+</Button>
+<Modal id="settings" title="Settings" columns={2}>
+    <Select
+        id="place"
+        name="place"
+        label="City"
+        placeholder="Choose a city"
+        options={[
+            { value: 'sp', label: 'São Paulo' },
+            { value: 'rio', label: 'Rio de Janeiro' }
+        ]}
+    />
+    <p slot="aside">Choose a delivery location.</p>
+    <Button slot="footer" data-ui-close>
+        Done
+    </Button>
+</Modal>
+```
+
+Astro Tabs takes an id and named slots matching the item IDs. Select emits native change events on its select element. Use `emptyText` for localized feedback, `defaultValue` for uncontrolled choices or `searchable={false}` for the native picker. The native select remains available without JavaScript.
+
+### Editorial sites
+
+Import `languageLinks` and `pagination` from `@luztech/ui/navigation` for data only. Keep the site's own cards, typography, link structure, inline icons and CSS. For existing language anchors with `data-locale`, call `bindLanguageLinks(document, { selector: '.language-switcher a[data-locale]' })` from `@luztech/ui/behaviors`. The delegated listener survives Astro swaps. Use `bindDisclosure(trigger, panel)` for a menu with Escape and focus restoration. Each binding returns a cleanup function. These imports never load a stylesheet.
+
+### Motion and verification
+
+Use `data-ui-motion` with fade, slide, scale, pulse or spin. The styles honor reduced motion. Use `reducedMotion()` from `@luztech/ui/motion` for custom transitions. Use `pnpm verify:controls` after installing Chromium for browser tests in the isolated fixture. It does not create routes on the reference website.
 
 From the workspace root run `pnpm test:ui` and `pnpm verify:ui`. The latter installs the packed archive into isolated consumers. To exercise the reference site run `pnpm build`, `pnpm verify:ssg`, `pnpm verify:dev`, `pnpm exec playwright install chromium` and `pnpm verify:browser`.

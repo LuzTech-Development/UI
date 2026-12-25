@@ -30,7 +30,8 @@
     "format:ui-build": "prettier --check \"packages/ui-build/{src,test}/**/*.{ts,mjs}\" packages/ui-build/{package,tsconfig}.json packages/ui-build/README.md scripts/verify-*.mjs site.config.mjs astro.config.mjs docs/examples/site.routes.ts docs/{site,contracts}.md .github/workflows/ui-build.yml",
     "test:ui": "pnpm --filter @luztech/ui test",
     "verify:ui": "node scripts/verify-ui.mjs",
-    "format:ui": "prettier --check \"packages/ui/{astro,src,test}/**/*.{ts,tsx,astro,mjs,css,md}\" packages/ui/{tokens.css,README.md}"
+    "format:ui": "prettier --check \"packages/ui/{astro,src,test,scripts}/**/*.{ts,tsx,astro,mjs}\" \"!**/icons.generated.ts\" packages/ui/{styles.css,tokens.css,README.md} packages/ui-theme/{theme.css,README.md,package.json}",
+    "verify:controls": "node scripts/verify-controls.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -57,6 +58,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "@luztech/ui": "workspace:*"
+    "@luztech/ui": "workspace:*",
+    "@luztech-development/ui-theme": "workspace:*"
   }
 }

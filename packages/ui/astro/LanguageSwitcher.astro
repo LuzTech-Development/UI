@@ -34,22 +34,6 @@ const targets = (Object.keys(alternates) as Locale[]).filter(
     </a>
 ))}
 <script>
-    import { parseLocale, rememberLocale, switchHref } from '@luztech/ui/i18n';
-    document.addEventListener('click', event => {
-        const link =
-            event.target instanceof Element
-                ? event.target.closest<HTMLAnchorElement>(
-                      'a[data-preferred-locale][data-ui-query]'
-                  )
-                : null;
-        if (!link) return;
-        const target = parseLocale(link.dataset.preferredLocale);
-        if (!target) return;
-        link.href = switchHref(
-            link.href,
-            new URL(location.href),
-            JSON.parse(link.dataset.uiQuery!)
-        );
-        rememberLocale(target, link.dataset.storageKey);
-    });
+    import { bindLanguageLinks } from '@luztech/ui/behaviors';
+    bindLanguageLinks(document);
 </script>

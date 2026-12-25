@@ -13,7 +13,9 @@
     "dist",
     "astro",
     "tokens.css",
-    "LICENSE"
+    "LICENSE",
+    "THIRD-PARTY.md",
+    "styles.css"
   ],
   "sideEffects": [
     "**/*.css",
@@ -29,10 +31,33 @@
     "./astro": "./astro/index.ts",
     "./metadata/astro": "./astro/metadata.ts",
     "./tokens.css": "./tokens.css",
-    "./install": "./dist/install.js"
+    "./install": "./dist/install.js",
+    "./icons": "./dist/icons.generated.js",
+    "./select": "./dist/select.js",
+    "./styles.css": "./styles.css",
+    "./navigation": "./dist/navigation.js",
+    "./motion": "./dist/motion.js",
+    "./behaviors": "./dist/behaviors.js",
+    "./astro/Field": "./astro/Field.astro",
+    "./astro/Tabs": "./astro/Tabs.astro",
+    "./astro/Card": "./astro/Card.astro",
+    "./astro/IconButton": "./astro/IconButton.astro",
+    "./astro/Spinner": "./astro/Spinner.astro",
+    "./astro/ErrorBox": "./astro/ErrorBox.astro",
+    "./astro/Modal": "./astro/Modal.astro",
+    "./astro/Navigation": "./astro/Navigation.astro",
+    "./astro/Icon": "./astro/Icon.astro",
+    "./astro/SiteHead": "./astro/SiteHead.astro",
+    "./astro/Button": "./astro/Button.astro",
+    "./astro/Badge": "./astro/Badge.astro",
+    "./astro/LanguageSwitcher": "./astro/LanguageSwitcher.astro",
+    "./astro/InstallPrompt": "./astro/InstallPrompt.astro",
+    "./astro/Select": "./astro/Select.astro",
+    "./astro/MessageBar": "./astro/MessageBar.astro",
+    "./astro/Skeleton": "./astro/Skeleton.astro"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/fluent.mjs && tsc -p tsconfig.json",
     "test": "pnpm build && node --test test/*.test.mjs",
     "prepack": "pnpm build"
   },
@@ -49,11 +74,13 @@
     }
   },
   "devDependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "@fluentui/svg-icons": "^1.1.348",
+    "@fluentui/tokens": "1.0.0-alpha.25",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^6.0.3",
-    "astro": "^7.5.1"
+    "astro": "^7.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '@/i18n';
 import { localePrefix, t } from '@/lib/i18n';
-import { Button } from '@luztech/ui/astro';
+import Button from '@luztech/ui/astro/Button';
 import LanguageToggle from './LanguageToggle.astro';
 
 interface Props {
@@ -69,6 +69,7 @@ const isActive = (href: string) => {
         <div class="flex items-center gap-3">
             <LanguageToggle locale={locale} />
             <Button
+                unstyled
                 type="button"
                 id="menu-toggle"
                 class="text-paper flex h-10 w-10 items-center justify-center border border-white/10 transition-colors hover:border-white/40 md:hidden"
@@ -94,7 +95,8 @@ const isActive = (href: string) => {
 
     <div
         id="mobile-menu"
-        class="bg-ink/95 hidden border-t border-white/6 backdrop-blur-md md:hidden">
+        hidden
+        class="bg-ink/95 border-t border-white/6 backdrop-blur-md md:hidden">
         <nav class="container-editorial flex flex-col py-4" aria-label="Mobile">
             {navItems.map(item => {
                 const active = isActive(item.href);
@@ -117,12 +119,8 @@ const isActive = (href: string) => {
 </header>
 
 <script>
-    const toggle = document.getElementById('menu-toggle');
+    import { bindDisclosure } from '@luztech/ui/behaviors';
+    const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
     const menu = document.getElementById('mobile-menu');
-    if (toggle && menu) {
-        toggle.addEventListener('click', () => {
-            const open = menu.classList.toggle('hidden') === false;
-            toggle.setAttribute('aria-expanded', String(open));
-        });
-    }
+    if (toggle && menu) bindDisclosure(toggle, menu);
 </script>

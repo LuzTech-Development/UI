@@ -1,23 +1,27 @@
 @import '@fontsource-variable/space-grotesk/index.css';
 
+@layer theme, base, ui, components, utilities;
 @import 'tailwindcss';
-@source not '../../packages/ui-build';
+@import '@luztech/ui/tokens.css';
+@import '@luztech-development/ui-theme/theme.css';
+@source not '../../packages';
+@source not '../../fixtures';
 
 /* --- Design tokens (Tailwind v4 @theme -> utility classes) ---------------- */
 @theme {
     /* LuzTech mesh gradient palette (see Typography guidelines) */
-    --color-luz-mint: #00ff9d;
-    --color-luz-jade: #69dd96;
-    --color-luz-slate: #4665c3;
-    --color-luz-blue: #1f6fef;
+    --color-luz-mint: var(--luz-mint);
+    --color-luz-jade: var(--luz-jade);
+    --color-luz-slate: var(--luz-slate);
+    --color-luz-blue: var(--luz-blue);
 
-    --color-ink: #0a0d10;
-    --color-ink-soft: #12161b;
-    --color-ink-line: #1e242c;
-    --color-ink-muted: #8a94a3;
+    --color-ink: var(--luz-ink);
+    --color-ink-soft: var(--luz-soft);
+    --color-ink-line: var(--luz-line);
+    --color-ink-muted: var(--luz-muted);
 
-    --color-paper: #f5f4ef;
-    --color-paper-dim: #d9d7cc;
+    --color-paper: var(--luz-paper);
+    --color-paper-dim: var(--luz-dim);
 
     --font-display:
         'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;

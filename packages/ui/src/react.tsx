@@ -6,17 +6,13 @@ import {
     type Locale,
     type Alternates
 } from './i18n.js';
-export function Button({
-    type = 'button',
-    ...props
-}: ComponentPropsWithRef<'button'>) {
-    return <button type={type} {...props} />;
-}
+import { Button } from './controls.js';
+export * from './controls.js';
 export function Card(props: ComponentPropsWithRef<'div'>) {
-    return <div {...props} />;
+    return <div data-ui-card="" {...props} />;
 }
 export function ErrorBox(props: ComponentPropsWithRef<'div'>) {
-    return <div role="alert" {...props} />;
+    return <div data-ui-message="danger" role="alert" {...props} />;
 }
 export function Field({
     id,
@@ -41,6 +37,7 @@ export function Field({
                 {label}
             </label>
             <input
+                data-ui-input=""
                 {...props}
                 id={key}
                 aria-invalid={error ? true : props['aria-invalid']}

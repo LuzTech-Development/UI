@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import type { NavLink } from '@luztech/ui/navigation';
+interface Props {
+    items: readonly NavLink[];
+    current: string;
+    label: string;
+    class?: string;
+}
+const { items, current, label, class: className } = Astro.props;
+---
+
+<nav aria-label={label} data-ui-rail="" class={className}>
+    {items.map(item => (
+        <a
+            href={item.href}
+            aria-current={item.id === current ? 'page' : undefined}>
+            {item.icon && (
+                <Icon name={item.icon} filled={current === item.id} />
+            )}
+            <span>{item.label}</span>
+        </a>
+    ))}
+</nav>

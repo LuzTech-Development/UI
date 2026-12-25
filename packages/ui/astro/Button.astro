@@ -1,9 +1,38 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-type Props = HTMLAttributes<'button'>;
-const { type = 'button', ...props } = Astro.props;
+import type { Appearance, ControlSize } from '@luztech/ui/navigation';
+import type { IconName } from '@luztech/ui/icons';
+import Icon from './Icon.astro';
+type Props = HTMLAttributes<'button'> & {
+    appearance?: Appearance;
+    icon?: IconName;
+    size?: ControlSize;
+    loading?: boolean;
+    unstyled?: boolean;
+};
+const {
+    type = 'button',
+    appearance = 'secondary',
+    size = 'medium',
+    unstyled,
+    icon,
+    loading,
+    disabled,
+    ...props
+} = Astro.props;
 ---
 
-<button type={type} {...props}>
+<button
+    type={type}
+    {...props}
+    data-ui-button={unstyled ? undefined : appearance}
+    data-size={unstyled ? undefined : size}
+    disabled={disabled || loading}
+    aria-busy={loading || props['aria-busy']}>
+    {loading ? (
+        <span data-ui-spinner="" aria-hidden="true" />
+    ) : (
+        icon && <Icon name={icon} size={size === 'small' ? 16 : 20} />
+    )}
     <slot />
 </button>

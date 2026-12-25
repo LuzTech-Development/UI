@@ -8,6 +8,8 @@ const read = file => readFile(join(root, file), 'utf8');
 const origin = site.origin;
 const all = await readdir(root, { recursive: true });
 const pages = all.filter(f => f.endsWith('.html'));
+assert.ok(!pages.some(p => p.includes('components/')));
+assert.ok(!all.some(p => /ProjectDemo|(?:Tabs|Select|Modal)\.astro_/.test(p)));
 const index = await read('sitemap-index.xml');
 const xml = await read('sitemap-0.xml');
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);

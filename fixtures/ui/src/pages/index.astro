@@ -1,0 +1,335 @@
+---
+export const prerender = false;
+import {
+    Select,
+    Tabs,
+    Button,
+    Icon,
+    Modal,
+    Field,
+    MessageBar,
+    Badge,
+    Card,
+    Spinner,
+    Skeleton
+} from '@luztech/ui/astro';
+import { icons } from '@luztech/ui/icons';
+import { ProjectDemo } from '../ProjectDemo';
+import '@luztech/ui/styles.css';
+import '@luztech-development/ui-theme/theme.css';
+const pt = Astro.url.searchParams.get('lang') === 'pt';
+const items = [
+    { id: 'actions', icon: 'apps', label: pt ? 'Controles' : 'Controls' },
+    { id: 'dialogs', icon: 'panelLeft', label: pt ? 'Modais' : 'Dialogs' },
+    { id: 'symbols', icon: 'grid', label: pt ? 'Ícones' : 'Icons' },
+    { id: 'motion', icon: 'color', label: pt ? 'Movimento' : 'Motion' }
+] as const;
+const close = pt ? 'Fechar' : 'Close';
+const demo = pt ? 'Componentes' : 'Components';
+const effects = ['fade', 'slide', 'scale', 'pulse', 'spin'] as const;
+---
+
+<html lang={pt ? 'pt-BR' : 'en-US'}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Local controls fixture</title>
+    </head>
+    <body>
+        <div id="component-demo" data-ui-theme="luztech">
+            <Select
+                id="theme-picker"
+                label="Theme"
+                defaultValue="luztech"
+                options={[
+                    { value: 'luztech', label: 'LuzTech' },
+                    { value: 'light', label: 'Fluent 2 · Light' },
+                    { value: 'dark', label: 'Fluent 2 · Dark' }
+                ]}
+            />
+            <Tabs id="examples" items={items} label={demo}>
+                <div slot="actions" class="demo-stack">
+                    <h2>{pt ? 'Ações e estados' : 'Actions and states'}</h2>
+                    <Card>
+                        <div class="demo-stack">
+                            <div class="demo-actions">
+                                <Button
+                                    icon="add"
+                                    appearance="primary"
+                                    data-ui-open="create-demo">
+                                    {pt ? 'Criar' : 'Create'}
+                                </Button>
+                                <Button icon="edit" data-ui-open="create-demo">
+                                    {pt ? 'Editar' : 'Edit'}
+                                </Button>
+                                <Button
+                                    appearance="subtle"
+                                    icon="info"
+                                    data-ui-open="help-demo">
+                                    {pt ? 'Ajuda' : 'Help'}
+                                </Button>
+                                <Button disabled>
+                                    {pt ? 'Indisponível' : 'Disabled'}
+                                </Button>
+                            </div>
+                            <Field
+                                id="sample-email"
+                                label="Email"
+                                type="email"
+                                placeholder="name@example.org"
+                            />
+                            <div class="demo-actions">
+                                <Badge tone="success">
+                                    {pt ? 'Aprovado' : 'Approved'}
+                                </Badge>
+                                <Badge tone="warning">
+                                    {pt ? 'Pendente' : 'Pending'}
+                                </Badge>
+                                <Badge tone="danger">
+                                    {pt ? 'Recusado' : 'Declined'}
+                                </Badge>
+                            </div>
+                            <MessageBar>
+                                {pt
+                                    ? 'Os exemplos não enviam dados.'
+                                    : 'These examples do not send data.'}
+                            </MessageBar>
+                        </div>
+                    </Card>
+                    <code>
+                        import {'{ Button, Field, Badge, MessageBar }'} from
+                        '@luztech/ui/astro'
+                    </code>
+                    <Modal
+                        id="create-demo"
+                        title={pt ? 'Contato' : 'Contact'}
+                        closeLabel={close}>
+                        <Field
+                            id="contact-email"
+                            type="email"
+                            label="Email"
+                            placeholder="name@example.org"
+                        />
+                        <Button
+                            slot="footer"
+                            appearance="primary"
+                            data-ui-close>
+                            {close}
+                        </Button>
+                    </Modal>
+                    <Modal
+                        id="help-demo"
+                        title={pt ? 'Ajuda' : 'Help'}
+                        closeLabel={close}>
+                        {pt
+                            ? 'Use as setas para trocar de aba e Esc para sair de um modal.'
+                            : 'Use the arrow keys to switch tabs and Escape to dismiss a dialog.'}
+                    </Modal>
+                </div>
+                <div slot="dialogs" class="demo-stack">
+                    <h2>{pt ? 'Modais adaptáveis' : 'Adaptive dialogs'}</h2>
+                    <p>
+                        {pt
+                            ? 'O editor React usa duas colunas. Em telas pequenas, ele abre na base da tela e empilha os campos.'
+                            : 'The React editor uses two columns. On small screens it opens from the bottom and stacks the fields.'}
+                    </p>
+                    <ProjectDemo pt={pt} client:load />
+                    <div class="demo-actions">
+                        <Button data-ui-open="short-demo" icon="document">
+                            {pt ? 'Uma coluna' : 'One column'}
+                        </Button>
+                        <Button data-ui-open="long-demo" icon="list">
+                            {pt ? 'Formulário longo' : 'Long form'}
+                        </Button>
+                    </div>
+                    <Modal
+                        id="short-demo"
+                        title={pt ? 'Detalhes' : 'Details'}
+                        closeLabel={close}>
+                        <p>
+                            {pt
+                                ? 'Este modal usa o tamanho padrão.'
+                                : 'This dialog uses the default size.'}
+                        </p>
+                        <Button slot="footer" data-ui-close>
+                            {close}
+                        </Button>
+                    </Modal>
+                    <Modal
+                        id="long-demo"
+                        title={pt ? 'Formulário longo' : 'Long form'}
+                        closeLabel={close}
+                        mobile="fullscreen">
+                        <div class="demo-stack">
+                            {Array.from({ length: 14 }, (_, index) => (
+                                <Field
+                                    id={'demo-' + index}
+                                    label={
+                                        (pt ? 'Campo ' : 'Field ') + (index + 1)
+                                    }
+                                />
+                            ))}
+                        </div>
+                        <Button
+                            slot="footer"
+                            appearance="primary"
+                            data-ui-close>
+                            {close}
+                        </Button>
+                    </Modal>
+                    <code>{'<Modal columns={2} mobile="drawer" … />'}</code>
+                </div>
+                <div slot="symbols" class="demo-stack">
+                    <h2>Fluent System Icons</h2>
+                    <p>
+                        {pt
+                            ? 'Selecione um ícone para copiar seu nome.'
+                            : 'Select an icon to copy its name.'}
+                    </p>
+                    <div class="symbol-grid">
+                        {(Object.keys(icons) as (keyof typeof icons)[]).map(
+                            name => (
+                                <button type="button" data-copy={name}>
+                                    <span class="demo-actions">
+                                        <Icon name={name} size={24} />
+                                        <Icon name={name} size={24} filled />
+                                    </span>
+                                    {name}
+                                </button>
+                            )
+                        )}
+                    </div>
+                    <output id="copy-result" aria-live="polite" />
+                </div>
+                <div slot="motion" class="demo-stack">
+                    <h2>{pt ? 'Animações' : 'Motion'}</h2>
+                    <p>
+                        {pt
+                            ? 'As animações respeitam a preferência do sistema por movimento reduzido.'
+                            : 'Animations follow the system preference for reduced motion.'}
+                    </p>
+                    <div class="symbol-grid">
+                        {effects.map(effect => (
+                            <button type="button" data-replay={effect}>
+                                <span data-ui-motion={effect}>
+                                    <Icon name="apps" size={28} />
+                                </span>
+                                {effect}
+                            </button>
+                        ))}
+                    </div>
+                    <Card>
+                        <div class="demo-stack">
+                            <div class="demo-actions">
+                                <Spinner
+                                    label={pt ? 'Carregando' : 'Loading'}
+                                />
+                                {pt ? 'Carregando' : 'Loading'}
+                            </div>
+                            <Skeleton />
+                            <Skeleton style="width:65%" />
+                        </div>
+                    </Card>
+                </div>
+            </Tabs>
+        </div>
+    </body>
+</html>
+<script>
+    const picker = document.querySelector<HTMLSelectElement>('#theme-picker')!;
+    const demo = document.getElementById('component-demo')!;
+    picker.addEventListener('change', () => {
+        demo.dataset.uiTheme = picker.value;
+    });
+    demo.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(b =>
+        b.addEventListener('click', async () => {
+            const name = b.dataset.copy!;
+            const result = document.getElementById('copy-result')!;
+            try {
+                await navigator.clipboard.writeText(name);
+                result.textContent = '✓ ' + name;
+            } catch {
+                result.textContent = name;
+            }
+        })
+    );
+    demo.querySelectorAll<HTMLButtonElement>('[data-replay]').forEach(b =>
+        b.addEventListener('click', () => {
+            const span = b.querySelector('span')!;
+            delete span.dataset.uiMotion;
+            void span.offsetWidth;
+            span.dataset.uiMotion = b.dataset.replay;
+        })
+    );
+</script>
+<style is:global>
+    body {
+        margin: 0;
+        padding: 12px;
+    }
+    * {
+        box-sizing: border-box;
+    }
+    #component-demo > lt-select {
+        display: block;
+        max-width: 340px;
+        margin-bottom: 24px;
+    }
+
+    #component-demo {
+        --ui-nav-top: 96px;
+        background: var(--ui-subtle);
+        color: var(--ui-text);
+        font: 16px/1.55 var(--ui-font);
+        border-radius: 16px;
+        padding: clamp(14px, 3vw, 36px);
+        min-height: 440px;
+    }
+    #component-demo h2:not(dialog h2) {
+        font-size: 24px;
+        font-weight: 600;
+    }
+    .demo-stack {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .demo-row,
+    .demo-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .demo-row {
+        justify-content: space-between;
+    }
+    .demo-stack code {
+        font-size: 13px;
+        color: var(--ui-muted);
+        overflow-wrap: anywhere;
+    }
+    .symbol-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+        gap: 8px;
+    }
+    .symbol-grid button {
+        padding: 16px 4px;
+        background: var(--ui-surface);
+        border-radius: 8px;
+        display: grid;
+        gap: 12px;
+        place-items: center;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .symbol-grid button:hover {
+        color: var(--ui-link);
+    }
+    @media (max-width: 767px) {
+        body:has(#component-demo) {
+            padding-bottom: calc(76px + env(safe-area-inset-bottom));
+        }
+    }
+</style>

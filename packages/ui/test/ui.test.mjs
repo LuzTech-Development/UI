@@ -166,3 +166,89 @@ test('controls preserve accessible names and links without JS', () => {
     );
     assert.match(render(h(InstallPrompt, { locale: 'en-US' })), /hidden/);
 });
+
+import {
+    nextTab,
+    activeTab,
+    pagination,
+    languageLinks
+} from '@luztech/ui/navigation';
+import { icons } from '@luztech/ui/icons';
+import {
+    Navigation,
+    Tabs,
+    Modal,
+    IconButton,
+    MessageBar
+} from '@luztech/ui/react';
+const items = [
+    { id: 'one', label: 'One', icon: 'home' },
+    { id: 'two', label: 'Two', disabled: true },
+    { id: 'three', label: 'Three' }
+];
+test('vertical and horizontal tab navigation wraps, honors RTL and skips disabled items', () => {
+    assert.equal(activeTab(items, 'two'), 'one');
+    assert.equal(nextTab(items, 'one', 'ArrowDown', false), 'three');
+    assert.equal(nextTab(items, 'three', 'ArrowRight', true), 'one');
+    assert.equal(nextTab(items, 'one', 'ArrowRight', false), undefined);
+    assert.equal(nextTab(items, 'one', 'ArrowRight', true, true), 'three');
+    assert.equal(nextTab(items, 'three', 'Home', true), 'one');
+    assert.equal(nextTab(items, 'one', 'End', false), 'three');
+    assert.throws(() => activeTab([items[0], items[0]]));
+    assert.throws(() => activeTab([]));
+});
+test('editorial navigation leaves URLs and presentation to the site', () => {
+    assert.deepEqual(languageLinks('pt-BR', { 'pt-BR': '/base/artigos/' }), [
+        { tag: 'pt-BR', short: 'PT', active: true, href: '/base/artigos/' }
+    ]);
+    assert.equal(pagination(1, 1, {}).visible, false);
+    assert.equal(
+        pagination(1, 2, { prev: '/bad', next: '/page/2/' }).prev,
+        undefined
+    );
+    assert.equal(pagination(2, 2, { prev: '/posts/' }).prev, '/posts/');
+    assert.throws(() => pagination(0, 4, {}));
+});
+test('Fluent icons, actions and semantic controls render without a DOM', () => {
+    for (const pair of Object.values(icons))
+        for (const style of ['regular', 'filled'])
+            assert.ok(pair[style].length);
+    assert.match(
+        render(h(IconButton, { icon: 'save', label: 'Save' })),
+        /aria-label="Save"/
+    );
+    assert.match(render(h(Button, { loading: true }, 'Saving')), /disabled=""/);
+    assert.match(
+        render(h(MessageBar, { tone: 'danger' }, 'Oops')),
+        /role="alert"/
+    );
+    assert.match(
+        render(
+            h(Navigation, {
+                items: [{ ...items[0], href: '/' }],
+                current: 'one',
+                label: 'Primary'
+            })
+        ),
+        /aria-current="page"/
+    );
+    assert.match(
+        render(h(Tabs, { items, label: 'Views' }, id => id)),
+        /aria-selected="true"/
+    );
+    const modal = render(
+        h(
+            Modal,
+            {
+                title: 'Editor',
+                open: false,
+                onClose: () => {},
+                columns: 2,
+                aside: 'Preview'
+            },
+            'Form'
+        )
+    );
+    assert.match(modal, /data-columns="2"/);
+    assert.match(modal, /<aside>Preview<\/aside>/);
+});

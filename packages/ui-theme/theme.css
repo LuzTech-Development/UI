@@ -1,0 +1,29 @@
+/* Existing public site and Console colors. No component rules or assets. */
+:root,
+[data-ui-theme='luztech'] {
+    --luz-mint: #00ff9d;
+    --luz-jade: #69dd96;
+    --luz-slate: #4665c3;
+    --luz-blue: #1f6fef;
+    --luz-ink: #0a0d10;
+    --luz-soft: #12161b;
+    --luz-line: #1e242c;
+    --luz-muted: #8a94a3;
+    --luz-paper: #f5f4ef;
+    --luz-dim: #d9d7cc;
+    --ui-surface: var(--luz-soft);
+    --ui-subtle: var(--luz-ink);
+    --ui-border: #39424e;
+    --ui-text: var(--luz-paper);
+    --ui-muted: #aeb7c2;
+    --ui-accent: #65dca6;
+    --ui-hover: #80e9b9;
+    --ui-pressed: #45c98e;
+    --ui-on-accent: var(--luz-ink);
+    --ui-focus: var(--luz-mint);
+    --ui-link: var(--luz-mint);
+    --ui-danger: #ff9999;
+    --ui-success: #80e9b9;
+    --ui-warning: #ffce81;
+    color-scheme: dark;
+}

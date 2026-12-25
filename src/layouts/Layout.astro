@@ -1,5 +1,4 @@
 ---
-import '@luztech/ui/tokens.css';
 import '@/styles/globals.css';
 import { SiteHead } from '@luztech/ui/metadata/astro';
 import { parseLocale } from '@luztech/ui/i18n';
@@ -51,7 +50,7 @@ const websiteJsonLd = {
 <html lang={htmlLang} class="antialiased">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
         <meta name="generator" content={Astro.generator} />
 
         <SiteHead

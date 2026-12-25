@@ -114,6 +114,13 @@ try {
         );
         assert.equal(await prompt.isVisible(), false);
         assert.deepEqual(errors, []);
+        await page.setViewportSize({ width: 390, height: 800 });
+        await page.locator('#menu-toggle').click();
+        await page.locator('#mobile-menu').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator('#mobile-menu').waitFor({ state: 'hidden' });
+        assert.deepEqual(errors, []);
+
         const blocked = await browser.newPage({ locale: 'pt-BR' });
         await blocked.addInitScript(() =>
             Object.defineProperty(window, 'localStorage', {

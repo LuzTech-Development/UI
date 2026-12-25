@@ -3,6 +3,6 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'div'>;
 ---
 
-<div role="alert" {...Astro.props}>
+<div data-ui-message="danger" role="alert" {...Astro.props}>
     <slot />
 </div>

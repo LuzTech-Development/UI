@@ -1,0 +1,29 @@
+---
+import type { Tone } from '@luztech/ui/navigation';
+import Icon from './Icon.astro';
+interface Props {
+    tone?: Tone;
+    class?: string;
+}
+const { tone = 'info', class: className } = Astro.props;
+---
+
+<div
+    role={tone === 'danger' ? 'alert' : 'status'}
+    data-ui-message={tone}
+    class={className}>
+    <Icon
+        name={
+            tone === 'danger'
+                ? 'errorCircle'
+                : tone === 'success'
+                  ? 'checkmarkCircle'
+                  : tone === 'warning'
+                    ? 'warning'
+                    : 'info'
+        }
+    />
+    <div>
+        <slot />
+    </div>
+</div>

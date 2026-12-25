@@ -1,0 +1,78 @@
+---
+import IconButton from './IconButton.astro';
+import type { ModalOptions } from '@luztech/ui/navigation';
+type Props = ModalOptions & { id: string; class?: string };
+const {
+    id,
+    title,
+    description,
+    columns = 1,
+    mobile = 'drawer',
+    dismissible = true,
+    closeLabel = 'Close',
+    class: className
+} = Astro.props;
+---
+
+<dialog
+    id={id}
+    data-ui-modal=""
+    data-ui-static=""
+    class={className}
+    data-columns={columns}
+    data-mobile={mobile}
+    data-dismissible={String(dismissible)}
+    aria-labelledby={id + '-title'}
+    aria-describedby={description ? id + '-description' : undefined}>
+    <header>
+        <div>
+            <h2 id={id + '-title'}>{title}</h2>
+            {description && <p id={id + '-description'}>{description}</p>}
+        </div>
+        <slot name="actions" />
+        {dismissible && (
+            <IconButton icon="dismiss" data-ui-close="" label={closeLabel} />
+        )}
+    </header>
+    <div data-ui-body="">
+        <div>
+            <slot />
+        </div>
+        {Astro.slots.has('aside') && (
+            <aside>
+                <slot name="aside" />
+            </aside>
+        )}
+    </div>
+    {Astro.slots.has('footer') && (
+        <footer>
+            <slot name="footer" />
+        </footer>
+    )}
+</dialog>
+<script>
+    import { bindModal, setModalOpen } from '@luztech/ui/behaviors';
+    const bound = new WeakSet<HTMLDialogElement>();
+    document.addEventListener('click', event => {
+        const id =
+            event.target instanceof Element
+                ? event.target.closest<HTMLElement>('[data-ui-open]')?.dataset
+                      .uiOpen
+                : null;
+        const dialog = id && document.getElementById(id);
+        if (
+            !(dialog instanceof HTMLDialogElement) ||
+            !dialog.hasAttribute('data-ui-static')
+        )
+            return;
+        if (!bound.has(dialog)) {
+            bindModal(
+                dialog,
+                () => void setModalOpen(dialog, false),
+                dialog.dataset.dismissible !== 'false'
+            );
+            bound.add(dialog);
+        }
+        void setModalOpen(dialog, true);
+    });
+</script>
