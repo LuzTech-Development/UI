@@ -23,7 +23,10 @@
     "format:check": "prettier --check .",
     "build:tools": "pnpm --filter @luztech/ui-build build",
     "test:ui-build": "pnpm --filter @luztech/ui-build test",
-    "verify:ssg": "node scripts/verify-ssg.mjs"
+    "verify:ssg": "node scripts/verify-ssg.mjs",
+    "verify:pack": "node scripts/verify-pack.mjs",
+    "verify:dev": "node scripts/verify-dev.mjs",
+    "format:ui-build": "prettier --check \"packages/ui-build/{src,test}/**/*.{ts,mjs}\" packages/ui-build/{package,tsconfig}.json packages/ui-build/README.md scripts/verify-*.mjs site.config.mjs astro.config.mjs docs/examples/site.routes.ts docs/{site,contracts}.md .github/workflows/ui-build.yml"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

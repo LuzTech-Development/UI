@@ -1,6 +1,6 @@
 import type { application, website } from './presets.js';
 import type { Favicon } from './favicon.js';
-import type { IconConfig } from './icons.js';
+import type { IconConfig, IconSize, IconVariant } from './icons.js';
 export type Locale = 'pt-BR' | 'en-US';
 export type Text = string | Record<Locale, string>;
 type Feature<T> = boolean | T;
@@ -8,6 +8,7 @@ export type Route = {
     path: `/${string}`;
     locale?: Locale;
     translationKey?: string;
+    canonical?: string;
     title?: Text;
     description?: Text;
     image?: string;
@@ -63,6 +64,14 @@ export type SiteConfig = {
         apple?: { touchIcon?: number; capable?: boolean; title?: string };
     }>;
     assets?: Feature<{
+        icons?: Record<
+            string,
+            {
+                catalog: string;
+                variants: readonly [IconVariant, ...IconVariant[]];
+                sizes: readonly [IconSize, ...IconSize[]];
+            }
+        >;
         directory?: string;
         lock?: string;
         vendor?: boolean;
@@ -136,6 +145,18 @@ export function defineSite<const T extends SiteConfig>(config: T): T {
 
 export function options<T>(setting: boolean | T | undefined): Partial<T> {
     return typeof setting === 'object' && setting ? setting : {};
+}
+// Shared host/runtime contract. Build tools never read navigator or storage.
+export function resolveI18n(site: SiteConfig) {
+    if (site.i18n === false) return false;
+    const cfg = options(site.i18n);
+    return {
+        ...languages(site),
+        storageKey: cfg.storageKey ?? 'preferred-locale',
+        detectBrowserLanguage: cfg.detectBrowserLanguage ?? true,
+        prefixDefaultLocale: cfg.prefixDefaultLocale ?? true,
+        trailingSlash: cfg.trailingSlash ?? true
+    };
 }
 export function languages(site: SiteConfig) {
     const config = options(site.i18n);

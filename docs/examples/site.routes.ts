@@ -1,4 +1,5 @@
-import { defineSite, website } from './site.ts';
+import { defineSite } from '@luztech/ui-build';
+import { website } from '@luztech/ui-build/presets';
 
 export default defineSite({
     extends: website(),

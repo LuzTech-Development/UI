@@ -36,8 +36,18 @@ export function page(site: SiteConfig, route: Route, base: string) {
         route.indexing !== false &&
         !error;
     const exclude = options(site.sitemap).exclude ?? [];
+    const url = new URL(base + path.slice(1), site.origin).href;
+    const canonical = new URL(route.canonical ?? url, url);
+    if (!['https:', 'http:'].includes(canonical.protocol))
+        throw new Error('Invalid canonical URL');
+    canonical.hash = '';
+    for (const key of [...canonical.searchParams.keys()])
+        if (/^(utm_|fbclid$|gclid$)/i.test(key))
+            canonical.searchParams.delete(key);
+    const alias = canonical.href !== url;
     const listed =
         indexable &&
+        !alias &&
         !exclude.some(glob =>
             [path, slug].some(
                 p =>
@@ -45,8 +55,9 @@ export function page(site: SiteConfig, route: Route, base: string) {
                     matchesGlob(p.replace(/\/$/, '') || '/', glob)
             )
         );
-    const url = new URL(base + path.slice(1), site.origin).href;
     return {
+        canonicalUrl: canonical.href,
+        alias,
         ...route,
         path,
         locale,
@@ -70,12 +81,14 @@ export function translations(
         site.i18n === false ||
         site.alternateLanguages === false ||
         p.error ||
+        p.alias ||
         (xml && options(site.sitemap).includeAlternates === false)
     )
         return [];
     const siblings = pages.filter(
         other =>
             other.group === p.group &&
+            !other.alias &&
             (!xml || other.listed) &&
             other.indexable === p.indexable
     );

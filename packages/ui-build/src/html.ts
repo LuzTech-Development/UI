@@ -43,23 +43,37 @@ export function documentInfo(html: string) {
     const redirect = nodes.some(
         n => attr(n, 'http-equiv')?.toLowerCase() === 'refresh'
     );
+    const content = (key: string) =>
+        meta(key)?.attrs.find(a => a.name === 'content')?.value;
+    const canonical = nodes.find(n => key(n) === 'link:canonical');
     const title = nodes.find(n => n.tagName === 'title')?.childNodes[0];
     return {
         title: title && 'value' in title ? title.value : undefined,
-        image: meta('og:image')?.attrs.find(a => a.name === 'content')?.value,
+        lang: attr(root, 'lang'),
+        canonical: canonical && attr(canonical, 'href'),
+        image: content('og:image'),
+        width: Number(content('og:image:width')) || undefined,
+        height: Number(content('og:image:height')) || undefined,
+        imageType: content('og:image:type'),
+        alt: content('og:image:alt'),
         description: meta('description')?.attrs.find(a => a.name === 'content')
             ?.value,
         noIndex: redirect || /\b(noindex|none)\b/i.test(robots),
         robots,
-        inject(tags: string[], owned: Set<string>, locale: string) {
+        inject(tags: string[], owned: Set<string>, locale?: string) {
             const edits = nodes
-                .filter(n => owned.has(key(n)))
+                .filter(
+                    n =>
+                        owned.has(key(n)) ||
+                        (owned.has('social:*') &&
+                            /^meta:(og|twitter):/.test(key(n)))
+                )
                 .map(n => ({ ...n.sourceCodeLocation!, value: '' }));
             const loc = root.sourceCodeLocation;
             const lang = loc?.attrs?.lang;
-            if (lang)
+            if (locale && lang)
                 edits.push({ ...lang, value: 'lang="' + escape(locale) + '"' });
-            else if (loc?.startTag)
+            else if (locale && loc?.startTag)
                 edits.push({
                     ...loc.startTag,
                     startOffset: loc.startTag.endOffset - 1,
@@ -94,6 +108,27 @@ export function pageText(site: SiteConfig, p: Page, doc: DocumentInfo) {
     };
 }
 
+export type SocialImage = {
+    url: string;
+    width?: number;
+    height?: number;
+    type?: string;
+    alt?: string;
+};
+export function socialText(
+    site: SiteConfig,
+    p: Page,
+    doc: DocumentInfo,
+    base: string
+) {
+    if (site.extends.cards === 'site')
+        return {
+            title: localized(site.title, p.locale) ?? 'LuzTech ' + site.name,
+            description: localized(site.description, p.locale),
+            url: new URL(base, site.origin).href
+        };
+    return { ...pageText(site, p, doc), url: p.canonicalUrl };
+}
 export function render(
     site: SiteConfig,
     base: string,
@@ -101,11 +136,21 @@ export function render(
     pages: Page[],
     doc: DocumentInfo,
     links: Record<string, string>[],
-    image: string | undefined
+    image: SocialImage | undefined
 ) {
     const tags: string[] = [];
     const owned = new Set<string>(['title', 'meta:robots', 'link:sitemap']);
-    if (site.openGraph !== false) owned.add('meta:og:locale:alternate');
+    if (site.openGraph !== false) {
+        for (const name of [
+            'og:locale:alternate',
+            'og:image:secure_url',
+            'og:image:type',
+            'og:image:width',
+            'og:image:height'
+        ])
+            owned.add('meta:' + name);
+        if (site.extends.cards === 'site') owned.add('social:*');
+    }
     const tag = (name: string, attrs: Record<string, string>) =>
         tags.push(
             '<' +
@@ -148,7 +193,7 @@ export function render(
     );
     meta('theme-color', site.theme?.color);
     meta('color-scheme', site.theme?.colorScheme);
-    if (site.canonical !== false && !p.error) link('canonical', p.url);
+    if (site.canonical !== false && !p.error) link('canonical', p.canonicalUrl);
     const siblings = translations(site, p, pages);
     for (const t of siblings) link('alternate', t.url, { hreflang: t.locale });
     const fallback = siblings.find(
@@ -176,6 +221,7 @@ export function render(
     }
     if (site.openGraph !== false && !p.error) {
         const og = options(site.openGraph);
+        const social = socialText(site, p, doc, base);
         meta('og:type', og.type ?? 'website');
         meta('og:site_name', og.siteName ?? site.name);
         meta('og:locale', p.locale.replace('-', '_'));
@@ -184,22 +230,25 @@ export function render(
                 meta('og:locale:alternate', t.locale.replace('-', '_'));
         meta('twitter:card', og.twitter?.card ?? 'summary_large_image');
         for (const channel of ['og:', 'twitter:']) {
-            meta(channel + 'title', title);
-            meta(channel + 'description', description);
-            meta(channel + 'url', p.url);
-            meta(channel + 'image', image);
+            meta(channel + 'title', social.title);
+            meta(channel + 'description', social.description);
+            meta(channel + 'url', social.url);
+            meta(channel + 'image', image?.url);
             if (image)
                 meta(
                     channel + 'image:alt',
-                    localized(og.image?.alt, p.locale) ?? title
+                    image.alt ??
+                        localized(og.image?.alt, p.locale) ??
+                        social.title
                 );
         }
         if (image) {
-            if (image.startsWith('https:')) meta('og:image:secure_url', image);
-            if (/\.png$/i.test(image)) meta('og:image:type', 'image/png');
-            meta('og:image:width', String(og.image?.width ?? 1200));
-            meta('og:image:height', String(og.image?.height ?? 630));
+            if (image.url.startsWith('https:'))
+                meta('og:image:secure_url', image.url);
+            meta('og:image:type', image.type);
+            if (image.width) meta('og:image:width', String(image.width));
+            if (image.height) meta('og:image:height', String(image.height));
         }
     }
-    return doc.inject(tags, owned, p.locale);
+    return doc.inject(tags, owned, site.i18n === false ? undefined : p.locale);
 }

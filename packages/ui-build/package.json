@@ -24,8 +24,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "pnpm build && node --test test/*.test.mjs",
-    "prepack": "pnpm build"
+    "test": "pnpm build && pnpm check:types && node --test test/*.test.mjs",
+    "prepack": "pnpm build",
+    "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2024 --skipLibCheck test/icons.types.ts"
   },
   "dependencies": {
     "parse5": "8.1.1",
@@ -45,8 +46,12 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "typescript": "6.0.3",
     "astro": "7.5.1",
-    "vite": "8.4.2"
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vite-plus": "1.10.0"
+  },
+  "bin": {
+    "ui-build": "./dist/cli.js"
   }
 }

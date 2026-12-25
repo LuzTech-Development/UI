@@ -1,6 +1,6 @@
 # Site configuration and presets
 
-**Implementation status.** The [workspace package](../packages/ui-build/README.md) implements production SSG hooks for Astro and Vite. The examples below use illustrative domains. For brand-dependent defaults, first configure local assets or initialize the integrity lock as described in the package README. The host handles navigation and client language preferences.
+**Implementation status.** The [workspace package](../packages/ui-build/README.md) implements static builds and local development for Astro and Vite (including Vite+). The examples below use illustrative domains. Default remote assets use bundled checksums. For additional icons, configure a local directory or initialize the asset lock as described in the package README. The host handles navigation and client language preferences.
 
 ## Choose a preset
 
@@ -197,6 +197,6 @@ Example shard for translated slugs:
 
 - **Astro** — register `luztech(site)` in integrations. The shared emitter inspects the final HTML from both adapters. It replaces the separate Astro sitemap integration and robots endpoint. The UI site keeps its en-US fallback. Supply extra published routes explicitly. Detect collisions with existing files and tell the maintainer which generator to disable.
 - **Vite** — register `luztech(site)` alongside React. Preserve the existing initial screen plugin and HTML entries for /, /pt-br/ and /en-us/. Use explicit public routes or an async route provider for sitemap discovery. Never infer public URLs from the authenticated router. For an example see [public route configuration](examples/site.routes.ts).
-- **Verification** — compare initial HTML, alternate links, XML namespaces, absolute URLs, translated slugs, missing translations and robots directives. Check that disabling sitemap removes stale references. Test an empty list and a subpath. Confirm that no private content appears in cards or discovery files. The [policy tests](examples/site.test.ts) cover the preset decisions before route discovery. Run `pnpm verify:ssg` after the production build for the UI site checks.
+- **Verification** — compare initial HTML, alternate links, XML namespaces, absolute URLs, translated slugs, missing translations and robots directives. Check that disabling sitemap removes stale references. Test an empty list and a subpath. Confirm that no private content appears in cards or discovery files. The [policy tests](../packages/ui-build/test/site.test.mjs) cover the preset decisions before route discovery. Run `pnpm verify:ssg` after the production build for the UI site checks.
 
 References: [Google on noindex and crawler access](https://developers.google.com/search/docs/crawling-indexing/block-indexing) and [localized sitemap entries](https://developers.google.com/search/docs/specialty/international/localized-versions).

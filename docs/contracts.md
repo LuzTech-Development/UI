@@ -78,7 +78,7 @@ Mount LocaleProvider with the resolved locale configuration from site.i18n. Expo
 > [!WARNING]
 > **LuzTech Wordmark** — O uso do ícone gerado exige aprovação explícita e por escrito da LuzTech. Gerar, visualizar ou baixar o arquivo não concede essa autorização.
 
-The [typed prototype](examples/icons.ts) models three mutually exclusive sources. Select a ready-made mark, supply a local file, or generate a Wordmark without adding a variant to the website.
+The [icon types](../packages/ui-build/src/icons.ts) models three mutually exclusive sources. Select a ready-made mark, supply a local file, or generate a Wordmark without adding a variant to the website.
 
 ```ts
 const clean = defineIcon({ catalog: 'clean', variants: ['black'] });
@@ -96,9 +96,9 @@ Clean and LuzTech are explicit, unmodified catalog entries. Keep the existing ID
 
 The proposed variant type combines black, white and color with an optional -inverted suffix. Each item selects one output. Both forms can coexist in one nonempty list. Preserve the published PNG layout by mapping color-inverted to inverted/color.png. Keep the existing catalog API compatible while migrating callers. Sizes 180 and 192 are local generation targets, with no assumption that remote files exist.
 
-For Wordmarks, escape the label as SVG text, measure it against the available width and fit it using the bundled font. Convert text to paths with Inkscape, render a master PNG and use ImageMagick for masks and resizing. Cache by template, label, font, gradient, outputs and renderer versions. Generate only requested assets in a consumer-owned directory. Adding an entry to the website catalog is a separate editorial action.
+For Wordmarks, escape the label as SVG text, measure it against the available width and fit it using the vendored font. Convert text to paths with Inkscape, render a master PNG and use Sharp for masks and resizing. Cache by template, label, font, gradient, outputs and renderer versions. Generate only requested assets in a consumer-owned directory. Adding an entry to the website catalog is a separate editorial action.
 
-Run `node --test docs/examples/icons.test.ts` with Node 24. Check inference and rejected inputs with `pnpm exec tsc --ignoreConfig --strict --noEmit --module nodenext --allowImportingTsExtensions docs/examples/icons.types.ts` using TypeScript 6.
+Run `pnpm test:ui-build` to compile the package, check inference and rejected inputs, and run the runtime tests.
 
 ## Adaptive favicons
 
@@ -112,7 +112,7 @@ faviconPlan({ dark: 'color' }); // Clean, black on light tabs
 faviconPlan(false); // no generated links
 ```
 
-Pass the same options under `site.favicon`. The source needs no variants list. Choosing a Wordmark still triggers the approval warning. The [typed build plan](examples/favicon.ts) adds the requested variants to the render queue even if the general icon list omits them. Use the same descriptors in Astro SiteHead and Vite initial HTML. Set favicon to false to leave existing links untouched. Avoid duplicate tags when migrating a hand-written head.
+Pass the same options under `site.favicon`. The source needs no variants list. Choosing a Wordmark still triggers the approval warning. The [typed build plan](../packages/ui-build/src/favicon.ts) adds the requested variants to the render queue even if the general icon list omits them. Use the same descriptors in Astro SiteHead and Vite initial HTML. Set favicon to false to leave existing links untouched. Avoid duplicate tags when migrating a hand-written head.
 
 ```html
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -138,7 +138,7 @@ Check both schemes in real browser tabs on load and after a preference change. B
 
 1. Accept a local file by default. For approved remote assets, discover variants through /icons.json. An explicit assets:update command writes URL, revision when available, SHA-256, MIME type, dimensions, license and destination into assets.lock.json. Review changes in a diff.
 2. During dev and build, resolve only declared inputs. Reuse the hash cache or fetch from an allowed HTTPS host. Check redirects, file size, format, integrity and destination containment. Fail on mismatch without rewriting the lock. Preserve immutable copies of critical inputs for offline recovery.
-3. Emit fingerprinted local URLs and a typed asset map. Use absolute URLs on the consumer origin for social images. Prefer an explicit page image, then a generated localized card, then a site fallback. Use local fonts with Satori and Sharp. Default to 1200 × 630 PNG with localized alt text and measured dimensions.
+3. Emit fingerprinted local URLs and a typed asset map. Use absolute URLs on the consumer origin for social images. Prefer an explicit page image, then a generated localized card, then a site fallback. Use local fonts with Inkscape and Sharp. Default to 1200 × 630 PNG with localized alt text and measured dimensions.
 4. Generate site.webmanifest with stable app ID across locales, name, short_name, lang, scoped start_url, display and colors. Produce 192 and 512 PNGs, separate maskable variants, SVG and PNG favicons and a 180px Apple touch icon. Add theme-color and Apple title metadata. Serve over HTTPS.
 5. Provide iOS share-menu instructions and show an Android install button only when supported. Keep service workers opt-in. Define cache lifetime, offline scope and logout behavior before enabling them. See [MDN installation guidance](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
 

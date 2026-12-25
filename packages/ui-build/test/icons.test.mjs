@@ -1,11 +1,11 @@
-import { faviconPlan } from './favicon.ts';
+import { faviconPlan } from '@luztech/ui-build';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { defineIcon, pngFilename } from './icons.ts';
+import { defineIcon, pngFilename } from '@luztech/ui-build';
 
 test('only generated Wordmarks warn, regardless of their label', t => {
     const warning = t.mock.method(console, 'warn', () => {});
-    for (const catalog of ['clean', 'name'] as const) {
+    for (const catalog of ['clean', 'name']) {
         defineIcon({ catalog, variants: ['color-inverted'] });
     }
     defineIcon({ source: './custom.svg', variants: ['black'] });
@@ -34,7 +34,7 @@ test('only generated Wordmarks warn, regardless of their label', t => {
 });
 
 test('all six variants preserve existing filenames', () => {
-    for (const color of ['black', 'white', 'color'] as const) {
+    for (const color of ['black', 'white', 'color']) {
         assert.equal(pngFilename(color), color + '.png');
         assert.equal(
             pngFilename(`${color}-inverted`),
@@ -65,10 +65,7 @@ test('favicon fallback precedes both scheme-specific SVGs', () => {
 
 test('favicon source and each scheme have independent defaults', () => {
     for (const item of faviconPlan()) assert.equal(item.icon.catalog, 'clean');
-    for (const icon of [
-        { catalog: 'name' },
-        { source: './symbol.svg' }
-    ] as const) {
+    for (const icon of [{ catalog: 'name' }, { source: './symbol.svg' }]) {
         const plan = faviconPlan({ icon });
         for (const item of plan)
             assert.deepEqual(item.icon, {
