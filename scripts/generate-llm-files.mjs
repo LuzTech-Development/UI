@@ -67,7 +67,7 @@ writeFileSync(
 console.log('Wrote public/icons.json');
 
 // --- llms.txt -------------------------------------------------------------
-const llms = `# LuzTech Typography
+const llms = `# LuzTech UI
 
 > Official LuzTech visual identity reference: icons, typography, licenses, and brand assets.
 
@@ -113,7 +113,7 @@ Full icon map: ${SITE}/icons.json
 
 ## Repository
 
-- https://github.com/LuzTech-Development/Typography
+- https://github.com/LuzTech-Development/UI
 `;
 
 writeFileSync(join(publicDir, 'llms.txt'), llms);

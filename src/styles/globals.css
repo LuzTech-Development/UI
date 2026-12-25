@@ -1,6 +1,7 @@
 @import '@fontsource-variable/space-grotesk/index.css';
 
 @import 'tailwindcss';
+@source not '../../packages/ui-build';
 
 /* --- Design tokens (Tailwind v4 @theme -> utility classes) ---------------- */
 @theme {

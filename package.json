@@ -1,32 +1,38 @@
 {
-  "name": "@luztech/typography",
+  "name": "@luztech/ui-docs",
   "type": "module",
   "version": "0.1.0",
   "private": true,
   "author": "LuzTech Development",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LuzTech-Development/Typography"
+    "url": "https://github.com/LuzTech-Development/UI"
   },
   "packageManager": "pnpm@12.14.0",
   "engines": {
-    "node": ">=20.3.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "node scripts/generate-assets-if-stale.mjs && astro dev",
-    "build": "node scripts/generate-assets.mjs && astro check && astro build && node scripts/cleanup-build-artifacts.mjs",
+    "dev": "pnpm run build:tools && node scripts/generate-assets-if-stale.mjs && astro dev",
+    "build": "pnpm run build:tools && node scripts/generate-assets.mjs && astro check && astro build && node scripts/cleanup-build-artifacts.mjs",
     "preview": "astro preview",
-    "check": "astro check",
-    "sync": "astro sync",
+    "check": "pnpm run build:tools && astro check",
+    "sync": "pnpm run build:tools && astro sync",
     "astro": "astro",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:tools": "pnpm --filter @luztech/ui-build build",
+    "test:ui-build": "pnpm --filter @luztech/ui-build test",
+    "verify:ssg": "node scripts/verify-ssg.mjs",
+    "verify:pack": "node scripts/verify-pack.mjs",
+    "verify:dev": "node scripts/verify-dev.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "format:ui-build": "prettier --check \"packages/ui-build/{src,test}/**/*.{ts,mjs}\" packages/ui-build/{package,tsconfig}.json packages/ui-build/README.md scripts/verify-*.mjs site.config.mjs astro.config.mjs docs/examples/site.routes.ts docs/{site,contracts}.md .github/workflows/ui-build.yml"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "3.7.8",
     "@editframe/elements": "0.61.11",
     "@editframe/react": "0.61.11",
     "@editframe/vite-plugin": "0.61.2",
@@ -43,6 +49,8 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@luztech/ui-build": "workspace:*",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1"

@@ -43,7 +43,7 @@ jobs:
       - name: Install icon generation tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes inkscape imagemagick fontconfig
+          sudo apt-get install --yes inkscape imagemagick fontconfig dbus-daemon
 
       # `pnpm run build` regenerates the icons, produces the ZIP, and
       # runs astro check + astro build, so `dist/` already contains the
@@ -51,7 +51,7 @@ jobs:
       # build step with `skip_app_build: true` and just upload what we
       # produced.
       - name: Build
-        run: pnpm run build
+        run: dbus-run-session -- pnpm run build
 
       - name: Deploy
         id: builddeploy

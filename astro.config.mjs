@@ -2,7 +2,8 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
+import { luztech } from '@luztech/ui-build/astro';
+import site from './site.config.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import { vitePluginEditframe } from '@editframe/vite-plugin';
 
@@ -11,30 +12,18 @@ export default defineConfig({
   server: {
     port: 3000
   },
-  site: 'https://ui.luztech.dev.br',
+  site: site.origin,
   output: 'static',
   trailingSlash: 'ignore',
   i18n: {
-    defaultLocale: 'en-us',
-    locales: ['en-us', 'pt-br'],
+    defaultLocale: site.i18n.defaultLocale.toLowerCase(),
+    locales: site.i18n.locales.map(locale => locale.toLowerCase()),
     routing: {
       prefixDefaultLocale: true,
       redirectToDefaultLocale: false
     }
   },
-  integrations: [
-    react(),
-    mdx(),
-    sitemap({
-      i18n: {
-        defaultLocale: 'en-us',
-        locales: {
-          'en-us': 'en-US',
-          'pt-br': 'pt-BR'
-        }
-      }
-    })
-  ],
+  integrations: [react(), mdx(), luztech(site)],
   vite: {
     build: {
       chunkSizeWarningLimit: 550

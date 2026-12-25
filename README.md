@@ -1,4 +1,4 @@
-# LuzTech Typography
+# LuzTech UI
 
 [![Astro](https://img.shields.io/badge/Astro-7-ff5d01?logo=astro&logoColor=white)](https://astro.build/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -9,6 +9,20 @@
 Official reference website for the LuzTech visual identity — icons, typography,
 licenses, and brand assets. Built with Astro and deployed to Azure Static Web
 Apps.
+
+## Design system roadmap
+
+This repository was previously named Typography. The reference site is the
+starting point for a shared Astro and React design system. The first workspace package, [@luztech/ui-build](packages/ui-build/README.md),
+runs on the static output of this site. It is consumed locally. The other
+packages are still proposals.
+
+- [Workspace structure and migration stages](docs/migration.md)
+- [Site presets, Console examples, sitemap and robots.txt](docs/site.md)
+- [Template examples and acceptance tests](docs/contracts.md)
+- [Licensing boundaries for code, themes and assets](docs/licensing.md)
+
+The roadmap does not change the [current licenses](#license).
 
 ## Live site
 
@@ -88,6 +102,8 @@ The full machine-readable map is at `/icons.json`.
 pnpm install
 pnpm dev          # live preview at http://localhost:3000
 pnpm build        # regenerate icons + ZIP + LLM files, then type-check + build
+pnpm test:ui-build # test package behavior and a Vite build
+pnpm verify:ssg   # verify static output after pnpm build
 pnpm preview      # preview the production build
 ```
 
@@ -107,7 +123,7 @@ The icon source SVGs live in [`icons/`](icons/). The PNG outputs, outlined SVGs,
    `public/luztech-icons.zip`.
 4. `scripts/generate-llm-files.mjs` — regenerates `llms.txt`, `llms-full.txt`,
    and `icons.json`.
-5. `astro check && astro build` — type-checks and builds the site.
+5. `astro check && astro build` — checks the site and runs ui-build on the final HTML to generate metadata, install icons, the manifest, robots.txt and sitemaps.
 
 ## Dependency management
 
@@ -121,12 +137,14 @@ source of truth and `pnpm install --frozen-lockfile` is used in CI.
 upstream package still declares a vulnerable range, and each floor is the
 lowest release that fixes the advisory while satisfying every consumer:
 
-| Override       | Floor      | Why                                                                                                                                                                                                                                                                                 |
-| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `zod`          | `>=4.6.6`  | `@editframe/{assets,elements,api}` still pin `zod ^3.24.1`/`^3.25.x`; `<4.6.6` carries a high-severity advisory. The Editframe schemas only use `z.object`, `z.record`, and `z.coerce.number`, all unchanged in v4 (which is already in the graph via Astro's sitemap integration). |
-| `css-what`     | `>=8.1.0`  | `svgo@4.x` (current latest) pins `css-what ^7.0.0`, which is affected by three advisories. `css-select@7` already consumes `css-what ^8`, so the floor is aligned with a version the sibling package supports.                                                                      |
-| `minimatch`    | `>=11.0.8` | Reached only through `archiver > readdir-glob > minimatch`; the `^10.x` line is affected by two advisories and has no patched release.                                                                                                                                              |
-| `readdir-glob` | `>=4.0.0`  | `archiver@8` pins `readdir-glob ^3.0.0`, which is what drags in the vulnerable `minimatch`. `readdir-glob@4` requires `minimatch ^11.0.1`, so it is the pairing that makes the floor above resolvable. Its `glob` API (the only part `archiver` uses) is unchanged.                 |
+| Override                | Floor        | Why                                                                                                                                                                                                                                                                 |
+| ----------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `css-select@6>domutils` | `4.1.0`      | Pin the patched DOM helpers used by Astro through SVGO. This crosses a major version and is checked against the static build.                                                                                                                                       |
+| `semver`                | `>=7.8.6 <8` | Keep Sharp on the patched 7.x release line.                                                                                                                                                                                                                         |
+| `zod`                   | `>=4.6.6`    | `@editframe/{assets,elements,api}` still pin `zod ^3.24.1`/`^3.25.x`; `<4.6.6` carries a high-severity advisory. The Editframe schemas only use `z.object`, `z.record`, and `z.coerce.number`, all unchanged in v4.                                                 |
+| `css-what`              | `>=8.1.0`    | `svgo@4.x` (current latest) pins `css-what ^7.0.0`, which is affected by three advisories. `css-select@7` already consumes `css-what ^8`, so the floor is aligned with a version the sibling package supports.                                                      |
+| `minimatch`             | `>=11.0.8`   | Reached only through `archiver > readdir-glob > minimatch`; the `^10.x` line is affected by two advisories and has no patched release.                                                                                                                              |
+| `readdir-glob`          | `>=4.0.0`    | `archiver@8` pins `readdir-glob ^3.0.0`, which is what drags in the vulnerable `minimatch`. `readdir-glob@4` requires `minimatch ^11.0.1`, so it is the pairing that makes the floor above resolvable. Its `glob` API (the only part `archiver` uses) is unchanged. |
 
 `scripts/generate-icon-zip.mjs` uses `archiver` directly, so the `archiver`
 chain is exercised by every `pnpm build`; the override was verified by
