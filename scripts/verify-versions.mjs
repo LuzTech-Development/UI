@@ -8,6 +8,7 @@ import {
     rmSync,
     writeFileSync
 } from 'node:fs';
+import { checkPrivatePackage } from './verify-visibility.mjs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -57,9 +58,40 @@ try {
     const build = manifest('ui-build');
     build.dependencies[manifest('ui').name] = 'workspace:*';
     reject('ui-build', build);
-    const theme = manifest('ui-theme');
-    theme.publishConfig.access = 'public';
-    reject('ui-theme', theme);
+    const repo = 'LuzTech-Development/UI';
+    for (const key of keys) {
+        const pkg = manifest(key);
+        pkg.publishConfig.access = 'public';
+        reject(key, pkg);
+        const lookup = (visibility, before, owner = repo, status = 200) =>
+            checkPrivatePackage(
+                Response.json(
+                    { visibility, repository: { full_name: owner } },
+                    { status }
+                ),
+                key,
+                repo,
+                before
+            );
+        for (const before of [true, false]) {
+            assert.equal(await lookup('private', before), true);
+            for (const visibility of ['public', 'internal', undefined])
+                await assert.rejects(
+                    lookup(visibility, before),
+                    /must be private/
+                );
+            await assert.rejects(
+                lookup('private', before, 'other/repo'),
+                /must be linked/
+            );
+            await assert.rejects(lookup('private', before, repo, 403), /403/);
+        }
+        assert.equal(await lookup('private', true, repo, 404), false);
+        await assert.rejects(lookup('private', false, repo, 404), /404/);
+    }
+    console.log(
+        'Verified private access for all manifests and both registry checks'
+    );
 } finally {
     rmSync(cwd, { recursive: true, force: true });
 }

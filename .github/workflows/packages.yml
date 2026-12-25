@@ -57,12 +57,14 @@ jobs:
         run: node scripts/verify-release.mjs publish "$RUNNER_TEMP/release"
 
   consume:
+    name: Verify three private packages
     needs: publish
     if: >-
       !cancelled() &&
       github.repository == 'LuzTech-Development/UI' &&
-      github.ref == 'refs/heads/main' &&
-      (inputs.operation == 'verify' || needs.publish.result == 'success')
+      github.ref_type == 'branch' &&
+      (inputs.operation == 'verify' ||
+       (github.ref == 'refs/heads/main' && needs.publish.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

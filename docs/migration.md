@@ -28,7 +28,7 @@ design/                    official theme, presets and brand sources
 fixtures/                  clean Astro and React consumers
 ```
 
-Start with two installable packages and a separately governed design directory. The color-only theme uses existing public MIT source and targets private GitHub Packages distribution. Registry visibility does not change source permissions. A consumer must be able to use the components with its own design and without fetching any LuzTech assets.
+The three packages share a fixed version and private distribution on GitHub Packages. The color-only theme uses existing public MIT source. Registry visibility does not change source permissions. A consumer must be able to use the components with its own design and without fetching any LuzTech assets.
 
 ```ts
 import { Button } from '@luztech-development/ui/react';
@@ -37,7 +37,7 @@ import { SiteHead } from '@luztech-development/ui/metadata/astro';
 import { luztech } from '@luztech-development/ui-build/vite';
 ```
 
-Use explicit ESM exports and types per entry, ship Astro source components, and preserve CSS side effects. Keep framework peers optional and avoid a root barrel that loads both. The build package consumes the platform-neutral metadata and locale helpers. UI never imports Node, Sharp or Satori. Distribute generic code publicly on GitHub Packages and keep the color theme private there.
+Use explicit ESM exports and types per entry, ship Astro source components, and preserve CSS side effects. Keep framework peers optional and avoid a root barrel that loads both. The build package consumes the platform-neutral metadata and locale helpers. UI never imports Node, Sharp or Satori. Keep all three packages private and grant consuming repositories read access individually.
 
 ## Migration sequence
 
