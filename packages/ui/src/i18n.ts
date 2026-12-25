@@ -18,11 +18,16 @@ export function parseLocale(
     const tag = value?.trim().toLowerCase();
     return supported.find(l => l.toLowerCase() === tag);
 }
+function trimSlashes(path: string) {
+    let end = path.length;
+    while (end > 0 && path[end - 1] === '/') end--;
+    return path.slice(0, end);
+}
 function basePath(config: LocaleConfig) {
     const base = config.base ?? '/';
     if (!/^\/(?!\/)/.test(base) || /[?#\\]/.test(base) || base.includes('..'))
         throw Error('Invalid base');
-    return base.replace(/\/+$/, '') + '/';
+    return trimSlashes(base) + '/';
 }
 function check(c: LocaleConfig) {
     if (
@@ -35,9 +40,16 @@ function check(c: LocaleConfig) {
 export function routeLocale(path: string, c: LocaleConfig) {
     check(c);
     const base = basePath(c);
-    return path.startsWith(base)
-        ? parseLocale(path.slice(base.length).split('/')[0], c.locales)
-        : undefined;
+    if (!path || (!path.startsWith(base) && path !== base.slice(0, -1)))
+        return undefined;
+    const prefix = parseLocale(
+        path.slice(base.length).split('/')[0],
+        c.locales
+    );
+    return (
+        prefix ??
+        (c.prefixDefaultLocale === false ? c.defaultLocale : undefined)
+    );
 }
 export function resolveLocale(
     c: LocaleConfig,
@@ -95,10 +107,10 @@ export function localizedPath(c: LocaleConfig, locale: Locale, slug = '/') {
         (locale !== c.defaultLocale || c.prefixDefaultLocale !== false)
             ? locale.toLowerCase() + '/'
             : '';
-    const path = basePath(c) + prefix + slug.slice(1).replace(/\/+$/, '');
-    return c.trailingSlash === false || /\.[^/]+$/.test(path)
-        ? path.replace(/\/$/, '') || '/'
-        : path.replace(/\/+$/, '') + '/';
+    const path = trimSlashes(basePath(c) + prefix + slug.slice(1));
+    const last = path.slice(path.lastIndexOf('/') + 1);
+    const file = last.slice(0, -1).includes('.');
+    return c.trailingSlash === false || file ? path || '/' : path + '/';
 }
 export function switchHref(
     href: string,

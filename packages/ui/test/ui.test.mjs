@@ -252,3 +252,56 @@ test('Fluent icons, actions and semantic controls render without a DOM', () => {
     assert.match(modal, /data-columns="2"/);
     assert.match(modal, /<aside>Preview<\/aside>/);
 });
+
+test('unprefixed default routes take precedence over preferences only within the base', () => {
+    const c = { ...config, prefixDefaultLocale: false };
+    for (const pathname of ['/docs', '/docs/', '/docs/about/']) {
+        assert.equal(
+            resolveLocale(c, { pathname, stored: 'pt-br', languages: ['pt'] }),
+            'en-US'
+        );
+    }
+    assert.equal(
+        resolveLocale(c, { pathname: '/docs/pt-br/sobre/', stored: 'en-us' }),
+        'pt-BR'
+    );
+    for (const pathname of [undefined, '/other/', '/docs2/'])
+        assert.equal(resolveLocale(c, { pathname, stored: 'pt-br' }), 'pt-BR');
+    assert.equal(
+        resolveLocale(config, { pathname: '/docs/', stored: 'pt-br' }),
+        'pt-BR'
+    );
+    assert.equal(
+        resolveLocale({ ...c, base: '/' }, { pathname: '/', stored: 'pt-br' }),
+        'en-US'
+    );
+});
+test('localized paths normalize slash runs, dotted directories, files and base roots', () => {
+    const slash = '/'.repeat(50000);
+    const dots = '.'.repeat(50000);
+    const c = { ...config, base: '/docs' + slash };
+    assert.equal(
+        localizedPath(c, 'en-US', '/page' + slash),
+        '/docs/en-us/page/'
+    );
+    assert.equal(
+        localizedPath(c, 'en-US', '/' + dots + '/page'),
+        '/docs/en-us/' + dots + '/page/'
+    );
+    assert.equal(
+        localizedPath(c, 'en-US', '/v1.0/about.html'),
+        '/docs/en-us/v1.0/about.html'
+    );
+    assert.equal(
+        localizedPath(
+            {
+                ...c,
+                base: '/',
+                prefixDefaultLocale: false,
+                trailingSlash: false
+            },
+            'en-US'
+        ),
+        '/'
+    );
+});

@@ -10,6 +10,7 @@ import {
     Icon
 } from '@luztech/ui/react';
 export function ProjectDemo({ pt }: { pt: boolean }) {
+    const [revision, refresh] = useState(0);
     const [city, setCity] = useState('rio');
     const [project, setProject] = useState('Atlas');
     const [draft, setDraft] = useState(project);
@@ -124,14 +125,27 @@ export function ProjectDemo({ pt }: { pt: boolean }) {
                                 label: 'São Carlos',
                                 disabled: true
                             },
-                            { value: 'sp', label: 'São Paulo' },
+                            ...(revision === 1
+                                ? [{ value: 'sc', label: 'Santa Cruz' }]
+                                : revision === 2
+                                  ? []
+                                  : [{ value: 'sp', label: 'São Paulo' }]),
                             {
                                 value: 'cwb',
                                 label: 'Curitiba',
                                 keywords: 'Paraná'
-                            }
+                            },
+                            ...(revision === 2
+                                ? [{ value: 'sp', label: 'São Paulo' }]
+                                : [])
                         ]}
                     />
+                    <button
+                        type="button"
+                        id="refresh-options"
+                        onClick={() => refresh(n => (n + 1) % 3)}>
+                        Refresh options
+                    </button>
                 </form>
                 <Modal
                     title={discard + '?'}

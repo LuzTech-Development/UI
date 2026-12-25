@@ -48,6 +48,9 @@ export function bindSelect(root: HTMLElement) {
     select.hidden = true;
     host.append(input, list);
     let active = -1;
+    let query = '';
+    // Never commit a different option just because it occupies an old row index.
+    const rendered = new Map<number, string>();
     let visible: number[] = [];
     function sync() {
         input.disabled = select.disabled;
@@ -96,8 +99,10 @@ export function bindSelect(root: HTMLElement) {
         }
         if (index < 0) input.removeAttribute('aria-activedescendant');
     }
-    function show(query = '') {
+    function show(search = '', preserve?: string) {
         if (select.disabled) return;
+        query = search;
+        rendered.clear();
         const term = normalizeSearch(query);
         list.replaceChildren();
         visible = [];
@@ -116,7 +121,10 @@ export function bindSelect(root: HTMLElement) {
             row.dataset.index = String(index);
             row.setAttribute('aria-selected', String(option.selected));
             row.setAttribute('aria-disabled', String(option.disabled));
-            if (!option.disabled) visible.push(index);
+            if (!option.disabled) {
+                visible.push(index);
+                rendered.set(index, option.value);
+            }
             list.append(row);
         });
         if (!list.childElementCount) {
@@ -130,13 +138,24 @@ export function bindSelect(root: HTMLElement) {
         input.setAttribute('aria-expanded', 'true');
         position();
         highlight(
-            !term && visible.includes(select.selectedIndex)
-                ? select.selectedIndex
-                : (visible[0] ?? -1)
+            preserve !== undefined
+                ? (visible.find(i => rendered.get(i) === preserve) ?? -1)
+                : !term && visible.includes(select.selectedIndex)
+                  ? select.selectedIndex
+                  : (visible[0] ?? -1)
         );
     }
     function choose(index: number) {
-        if (!visible.includes(index)) return;
+        const option = select.options[index];
+        if (
+            list.hidden ||
+            select.disabled ||
+            !option ||
+            option.disabled ||
+            option.hidden ||
+            rendered.get(index) !== option.value
+        )
+            return;
         const changed = select.selectedIndex !== index;
         select.selectedIndex = index;
         close();
@@ -146,6 +165,25 @@ export function bindSelect(root: HTMLElement) {
             queueMicrotask(sync);
         }
     }
+    // Both Astro DOM updates and React commits can change the native options
+    // while a search is open. Keep the user's query and highlighted value.
+    const observer = new MutationObserver(() => {
+        if (select.disabled || list.hidden) close();
+        else show(query, rendered.get(active));
+    });
+    observer.observe(select, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: [
+            'value',
+            'disabled',
+            'hidden',
+            'data-keywords',
+            'selected'
+        ]
+    });
     input.addEventListener(
         'click',
         event => {
@@ -183,6 +221,12 @@ export function bindSelect(root: HTMLElement) {
                 }
                 if (!visible.length) return;
                 const step = event.key === 'ArrowDown' ? 1 : -1;
+                if (active < 0) {
+                    highlight(
+                        step === 1 ? visible[0] : visible[visible.length - 1]
+                    );
+                    return;
+                }
                 highlight(
                     visible[
                         (visible.indexOf(active) + step + visible.length) %
@@ -247,6 +291,7 @@ export function bindSelect(root: HTMLElement) {
     window.addEventListener('scroll', position, { capture: true, signal });
     sync();
     return () => {
+        observer.disconnect();
         controller.abort();
         close();
         host.replaceChildren();

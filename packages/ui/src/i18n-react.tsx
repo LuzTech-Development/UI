@@ -49,6 +49,7 @@ export function LocaleProvider({
     }, [
         controlled,
         config.base,
+        config.prefixDefaultLocale,
         config.defaultLocale,
         config.storageKey,
         config.detectBrowserLanguage,

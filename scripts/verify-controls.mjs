@@ -89,6 +89,31 @@ try {
         const project = page.getByLabel('Project name');
         const city = page.getByRole('combobox', { name: 'City' });
         await checkChevron(city);
+        // Simulate a refresh that replaces the highlighted option without blurring.
+        const refresh = () =>
+            page.locator('#refresh-options').evaluate(button => button.click());
+        await city.fill('sao');
+        await refresh();
+        await page.waitForFunction(
+            () => document.querySelector('#city').options[2].value === 'sc'
+        );
+        assert.equal(await city.inputValue(), 'sao');
+        assert.equal(
+            await page.getByRole('option', { name: 'São Paulo' }).count(),
+            0
+        );
+        await city.press('Enter');
+        assert.equal(await page.locator('#city').inputValue(), 'rio');
+        await city.press('Escape');
+        await city.fill('a');
+        await city.press('End');
+        await refresh();
+        await page.waitForFunction(
+            () => document.querySelector('#city').options[2].value === 'cwb'
+        );
+        await city.press('Enter');
+        assert.equal(await page.locator('#city').inputValue(), 'cwb');
+        await refresh();
         await city.fill('sao');
         assert.equal(await page.getByRole('option').count(), 2);
         assert.equal(

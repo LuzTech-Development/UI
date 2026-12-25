@@ -148,6 +148,9 @@ export function render(
         (site.i18n !== false && site.alternateLanguages !== false)
     )
         owned.add('link:alternate');
+    // A site-wide opt-out applies to markup emitted before the adapter runs too.
+    if (site.openGraph === false || site.extends.cards === 'site')
+        owned.add('social:*');
     if (site.openGraph !== false) {
         for (const name of [
             'og:locale:alternate',
@@ -157,7 +160,6 @@ export function render(
             'og:image:height'
         ])
             owned.add('meta:' + name);
-        if (site.extends.cards === 'site') owned.add('social:*');
     }
     const tag = (name: string, attrs: Record<string, string>) =>
         tags.push(

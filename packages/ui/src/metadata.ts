@@ -8,7 +8,7 @@ export interface PageMetadata {
     type?: 'website' | 'article';
 }
 export interface HeadProps {
-    site: { origin: string; name: string };
+    site: { origin: string; name: string; openGraph?: boolean | object };
     locale: Locale;
     page: PageMetadata;
     alternates?: Alternates;
@@ -41,8 +41,10 @@ export function describePage({
         links,
         locale: locale.replace('-', '_'),
         siteName: site.name,
-        image: page.image
-            ? new URL(page.image, canonical ?? site.origin).href
-            : undefined
+        social: site.openGraph !== false,
+        image:
+            site.openGraph !== false && page.image
+                ? new URL(page.image, canonical ?? site.origin).href
+                : undefined
     };
 }

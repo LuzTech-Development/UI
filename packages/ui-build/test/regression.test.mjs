@@ -574,3 +574,17 @@ test('page article metadata survives website processing without entering applica
     await f.run({ openGraph, extends: application() });
     assert.match(await f.read(), /property="og:type" content="website"/);
 });
+
+test('social opt-out removes earlier Astro and authored tags without losing ordinary metadata', async t => {
+    for (const preset of [website(), application()]) {
+        const f = await setup(
+            t,
+            '<title>Case</title><meta name="description" content="Ordinary"><meta property="og:title" content="Secret"><meta name="twitter:image" content="/private.png"><meta property="OG:IMAGE:ALT" content="Secret"><meta name="Twitter:card" content="summary">'
+        );
+        await f.run({ extends: preset, openGraph: false });
+        const html = await f.read();
+        assert.doesNotMatch(html, /og:|twitter:|private.png|Secret/i);
+        assert.match(html, /<title>Case<\/title>/);
+        assert.match(html, /name="description" content="Ordinary"/);
+    }
+});

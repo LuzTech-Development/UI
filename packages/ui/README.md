@@ -22,7 +22,7 @@ export const alternates = localePaths(config, {
 });
 ```
 
-Use `resolveLocale(config, { pathname })` on the server. On the browser, `browserLocale(config)` checks an explicit URL prefix, the saved choice, browser languages and then the default. Lowercase saved values remain valid. Only redirect from a dedicated language landing page. Keep login callbacks and the router under host control.
+Use `resolveLocale(config, { pathname })` on the server. On the browser, `browserLocale(config)` checks an explicit URL prefix, the saved choice, browser languages and then the default. With `prefixDefaultLocale: false`, an unprefixed path inside the configured base explicitly selects the default locale, even when another language is saved. Lowercase saved values remain valid. Only redirect from a dedicated language landing page. Keep login callbacks and the router under host control.
 
 Supply only translations that exist. The switcher renders normal links, omits the current locale, stores a choice on activation and preserves simple fragments. Supply `queryKeys` to allow individual public parameters. Never include credentials. For a single language use a one-item locales list and an unprefixed path. Use `staticPaths(config)` for a rest parameter named locale.
 
@@ -64,7 +64,7 @@ const site = { name: 'Example', origin: 'https://example.org' };
 </html>
 ```
 
-SiteHead renders initial title, description, canonical, language links and social tags. When used with @luztech/ui-build, the static adapter applies site policy and completes the emitted head. Pass only public data to the browser.
+SiteHead renders initial title, description, canonical, language links and social tags. When used with @luztech/ui-build, the static adapter applies site policy and completes the emitted head. Set `site.openGraph` to `false` to omit Open Graph and Twitter cards. The build adapter also removes pre-existing social tags when disabled. Pass only public data to the browser.
 
 ## React
 
@@ -205,7 +205,7 @@ import '@luztech/ui/styles.css';
 </Modal>
 ```
 
-Astro Tabs takes an id and named slots matching the item IDs. Select emits native change events on its select element. Use `emptyText` for localized feedback, `defaultValue` for uncontrolled choices or `searchable={false}` for the native picker. The native select remains available without JavaScript.
+Astro Tabs takes an id and named slots matching the item IDs. Select emits native change events on its select element. Use `emptyText` for localized feedback, `defaultValue` for uncontrolled choices or `searchable={false}` for the native picker. Use unique, stable option values. If options change during search, the highlighted value follows reordering. If it disappears, choose another result before pressing Enter. The native select remains available without JavaScript.
 
 ### Editorial sites
 

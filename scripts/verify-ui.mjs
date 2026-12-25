@@ -109,10 +109,27 @@ import '@luztech/ui/styles.css'
 <body><Select id="city" label="City" options={[{value:'sp',label:'São Paulo'}]}/><Card><Button>Save</Button><Field id="email" label="Email" error="Required"/><ErrorBox>Notice</ErrorBox></Card>
 <LanguageSwitcher locale="en-US" alternates={{'pt-BR':'/pt-br/'}} /></body></html>`
             );
+            await writeFile(
+                join(root, 'src/pages/account.astro'),
+                `---
+import {SiteHead} from '@luztech/ui/metadata/astro'
+---
+<html><head><SiteHead site={{origin:'https://example.org',name:'App',openGraph:false}} locale="en-US" page={{title:'Account',description:'Information',image:'/internal.png',noIndex:true}} /></head><body></body></html>`
+            );
             run(root, 'exec', 'astro', 'build');
+            const account = await readFile(
+                join(root, 'dist/account/index.html'),
+                'utf8'
+            );
+            assert.doesNotMatch(account, /og:|twitter:|internal.png/i);
+            assert.match(account, /<title>Account<\/title>/);
+            assert.match(account, /noindex/);
+
             const html = await readFile(join(root, 'dist/index.html'), 'utf8');
             for (const token of [
                 '<title>Demo</title>',
+                'property="og:title"',
+                'name="twitter:title"',
                 'for="email"',
                 'aria-describedby="email-error"',
                 'role="alert"',

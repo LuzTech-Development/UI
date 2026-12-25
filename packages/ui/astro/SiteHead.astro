@@ -11,18 +11,22 @@ const page = describePage(Astro.props);
 {page.links.map(link => (
     <link rel="alternate" {...link} />
 ))}
-<meta property="og:title" content={page.title} />
-<meta property="og:site_name" content={page.siteName} />
-<meta property="og:locale" content={page.locale} />
-<meta property="og:type" content={page.type ?? 'website'} />
-{page.description && (
-    <meta property="og:description" content={page.description} />
+{page.social && (
+    <>
+        <meta property="og:title" content={page.title} />
+        <meta property="og:site_name" content={page.siteName} />
+        <meta property="og:locale" content={page.locale} />
+        <meta property="og:type" content={page.type ?? 'website'} />
+        {page.description && (
+            <meta property="og:description" content={page.description} />
+        )}
+        {page.canonical && <meta property="og:url" content={page.canonical} />}
+        {page.image && <meta property="og:image" content={page.image} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={page.title} />
+        {page.description && (
+            <meta name="twitter:description" content={page.description} />
+        )}
+        {page.image && <meta name="twitter:image" content={page.image} />}
+    </>
 )}
-{page.canonical && <meta property="og:url" content={page.canonical} />}
-{page.image && <meta property="og:image" content={page.image} />}
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={page.title} />
-{page.description && (
-    <meta name="twitter:description" content={page.description} />
-)}
-{page.image && <meta name="twitter:image" content={page.image} />}
