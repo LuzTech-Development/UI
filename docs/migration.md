@@ -63,6 +63,7 @@ Ship each stage independently. A stage is ready when its checks pass on a clean 
 
 ### 4. Add the build pipeline
 
+- Implement [typed icon recipes](contracts.md#icon-recipes). Keep Clean and LuzTech as explicit sources. Compare generated Wordmarks against existing SVGs and PNGs before replacing any catalog inputs.
 - Resolve declared assets from local sources in this repository. Consumers may use the published catalog with an integrity lock. Never depend on the previous deployment to build this site.
 - Add social cards, touch icons and the manifest. Verify generated HTML without JavaScript, run offline with a populated cache and simulate corrupt input. See [acceptance tests](contracts.md#acceptance-tests).
 - Review the package contents and license inventory before publishing a prerelease. Test installs from an empty cache without organization credentials.

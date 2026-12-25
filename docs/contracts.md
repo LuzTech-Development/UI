@@ -22,7 +22,7 @@ export const site = {
     },
     themeColor: '#242424',
     backgroundColor: '#ffffff',
-    icon: './assets/product.svg',
+    icon: { source: './assets/product.svg', variants: ['color'] },
     install: { id: '/', scope: '/', startUrl: '/', display: 'standalone' }
 } as const;
 ```
@@ -85,6 +85,36 @@ export default defineConfig({
 Test Vite and Vite+ separately. The plugin injects safe public metadata into initial HTML via transformIndexHtml. A single SPA shell has one crawler-visible preview. Distinct previews require separate HTML responses or prerendered routes.
 
 Mount LocaleProvider with site.locales. Expose locale, setLocale, t and formatters through useLocale. Inject router bindings from the host. Update title and document language on navigation. Exclude login callbacks from automatic redirects. Never put session information, access tokens or private page data into social cards.
+
+## Icon recipes
+
+> [!WARNING]
+> **LuzTech Wordmark** — Using a generated icon requires explicit written approval from LuzTech. Generating, previewing or downloading it does not grant permission.
+
+> [!WARNING]
+> **LuzTech Wordmark** — O uso do ícone gerado exige aprovação explícita e por escrito da LuzTech. Gerar, visualizar ou baixar o arquivo não concede essa autorização.
+
+The [typed prototype](examples/icons.ts) models three mutually exclusive sources. Select a ready-made mark, supply a local file, or generate a Wordmark without adding a variant to the website.
+
+```ts
+const clean = defineIcon({ catalog: 'clean', variants: ['black'] });
+const luztech = defineIcon({ catalog: 'name', variants: ['color-inverted'] });
+
+const product = defineIcon({
+    recipe: 'luztech-wordmark',
+    text: 'Analytics',
+    variants: ['color', 'color-inverted', 'white'],
+    sizes: [64, 180, 192, 512]
+});
+```
+
+Clean and LuzTech are explicit, unmodified catalog entries. Keep the existing IDs and URLs. Local files retain their own terms. Neither source triggers the generation warning. A Wordmark always warns, even when its text is “Clean” or “LuzTech”. Show the localized notice beside the preview and before export in the proposed playground. Emit a build warning even on cache hits. A warning allows evaluation and does not certify approval. See [licensing boundaries](licensing.md).
+
+The proposed variant type combines black, white and color with an optional -inverted suffix. Each item selects one output. Both forms can coexist in one nonempty list. Preserve the published PNG layout by mapping color-inverted to inverted/color.png. Keep the existing catalog API compatible while migrating callers. Sizes 180 and 192 are local generation targets, with no assumption that remote files exist.
+
+For Wordmarks, escape the label as SVG text, measure it against the available width and fit it using the bundled font. Convert text to paths with Inkscape, render a master PNG and use ImageMagick for masks and resizing. Cache by template, label, font, gradient, outputs and renderer versions. Generate only requested assets in a consumer-owned directory. Adding an entry to the website catalog is a separate editorial action.
+
+Run `node --test docs/examples/icons.test.ts` with Node 24. Check inference and rejected inputs with `pnpm exec tsc --ignoreConfig --strict --noEmit --module nodenext --allowImportingTsExtensions docs/examples/icons.types.ts` using TypeScript 6.
 
 ## Images, vendoring and installation
 

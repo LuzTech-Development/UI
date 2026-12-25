@@ -8,6 +8,10 @@ Build a product using the same keyboard interactions, accessibility behavior, lo
 
 For example, the React Button owns focus handling, disabled state and accessible markup. A consumer maps semantic variables to its own values. The official appearance lives in a separate stylesheet selected by the documentation site. Do not embed the official palette, logo, gradient preset or font data in component defaults, test snapshots or inline SVGs distributed with the generic package.
 
+## Generated Wordmarks
+
+The proposed [Wordmark recipe](contracts.md#icon-recipes) must warn that use of each generated icon requires explicit written approval from LuzTech. The generator cannot issue approval. Keep the unmodified Clean and LuzTech marks available under the existing brand notice. This distinction applies to new generated output and leaves existing catalog permissions intact.
+
 ## Proposed file boundaries
 
 | Material                                                                              | Governing terms                                  | Distribution                                                  |
