@@ -23,6 +23,7 @@ export const site = {
     themeColor: '#242424',
     backgroundColor: '#ffffff',
     icon: { source: './assets/product.svg', variants: ['color'] },
+    favicon: { light: 'black', dark: 'white' },
     install: { id: '/', scope: '/', startUrl: '/', display: 'standalone' }
 } as const;
 ```
@@ -115,6 +116,30 @@ The proposed variant type combines black, white and color with an optional -inve
 For Wordmarks, escape the label as SVG text, measure it against the available width and fit it using the bundled font. Convert text to paths with Inkscape, render a master PNG and use ImageMagick for masks and resizing. Cache by template, label, font, gradient, outputs and renderer versions. Generate only requested assets in a consumer-owned directory. Adding an entry to the website catalog is a separate editorial action.
 
 Run `node --test docs/examples/icons.test.ts` with Node 24. Check inference and rejected inputs with `pnpm exec tsc --ignoreConfig --strict --noEmit --module nodenext --allowImportingTsExtensions docs/examples/icons.types.ts` using TypeScript 6.
+
+## Adaptive favicons
+
+With a recolorable icon, enable favicons by default independently of Open Graph and installation. The [typed build plan](examples/favicon.ts) adds the requested variants to the render queue even if the general icon list omits them. Use the same descriptors in Astro SiteHead and Vite initial HTML. Set favicon to false to leave existing links untouched. Avoid duplicate tags when migrating a hand-written head.
+
+```html
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link
+    rel="icon"
+    type="image/svg+xml"
+    sizes="any"
+    media="(prefers-color-scheme: light)"
+    href="/favicon.svg" />
+<link
+    rel="icon"
+    type="image/svg+xml"
+    sizes="any"
+    media="(prefers-color-scheme: dark)"
+    href="/favicon-dark.svg" />
+```
+
+Use a black mark on light tabs and a white mark on dark tabs. Inverted variants change the alpha mask and require explicit selection. For a fixed-color image, preserve its artwork and use a contrasting backing. Keep a PNG with its own opaque backing as a fallback. Prefer a simple symbol at 16 and 32 pixels. Keep Apple touch and manifest icons self-contained.
+
+Check both schemes in real browser tabs on load and after a preference change. Browser chrome may differ from the OS preference or the page theme. See [browser icon selection](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel#icon).
 
 ## Images, vendoring and installation
 

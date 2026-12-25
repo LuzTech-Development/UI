@@ -1,3 +1,4 @@
+import { faviconPlan } from './favicon.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { defineIcon, pngFilename } from './icons.ts';
@@ -40,4 +41,21 @@ test('all six variants preserve existing filenames', () => {
             'inverted/' + color + '.png'
         );
     }
+});
+
+test('favicon fallback precedes both scheme-specific SVGs', () => {
+    const [fallback, light, dark] = faviconPlan();
+    assert.equal(fallback.link.href, '/favicon-32x32.png');
+    assert.equal('media' in fallback.link, false);
+    assert.equal(light.link.media, '(prefers-color-scheme: light)');
+    assert.equal(dark.link.media, '(prefers-color-scheme: dark)');
+    assert.equal(light.variant, 'black');
+    assert.equal(dark.variant, 'white');
+    const custom = faviconPlan(
+        { light: 'color', dark: 'color-inverted' },
+        '/docs/'
+    );
+    assert.equal(custom[2].variant, 'color-inverted');
+    assert.equal(custom[2].link.href, '/docs/favicon-dark.svg');
+    assert.deepEqual(faviconPlan(false), []);
 });
