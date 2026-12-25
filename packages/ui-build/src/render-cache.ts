@@ -13,7 +13,7 @@ export function renderer(root: string, enabled: boolean) {
         if (!enabled) return render();
         const key = hash(
             JSON.stringify([
-                'render-v1',
+                'render-v2',
                 sharp.versions,
                 ...inputs.map(i => (Buffer.isBuffer(i) ? hash(i) : i))
             ])

@@ -19,6 +19,8 @@
 
 Use one preset per site. Omission inherits the preset. For features that accept options, `true` enables defaults, `false` disables generation and an object enables the feature while overriding only supplied fields. Merge nested options by key and replace arrays as a unit. Plain switches such as indexing are booleans. The site-wide indexing veto takes precedence over sitemap options.
 
+For applications, only `/` and configured locale roots are public entry points by default. Declare additional entries in `routes` with `{ path: '/help/', public: true }`. Private pages receive no canonical or language links and stay out of the sitemap, including when indexing is enabled. Mark any entry with `public: false` to keep it private. This controls discovery only. Enforce access control on the server.
+
 ## Minimal Console application
 
 ```ts
@@ -101,7 +103,7 @@ export default defineSite({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        icons: { sizes: [192, 512], maskable: true },
+        icons: { variant: 'white', sizes: [192, 512], maskable: true },
         apple: { touchIcon: 180, capable: true, title: 'LuzTech Console' }
     },
     assets: {

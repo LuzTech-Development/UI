@@ -22,7 +22,10 @@ export function normalize(site: SiteConfig, path: string) {
 export function page(site: SiteConfig, route: Route, base: string) {
     const path = normalize(site, route.path);
     const { locales, defaultLocale } = languages(site);
-    const prefix = locales.find(l => l.toLowerCase() === path.split('/')[1]);
+    const prefix =
+        site.i18n === false
+            ? undefined
+            : locales.find(l => l.toLowerCase() === path.split('/')[1]);
     const locale = route.locale ?? prefix ?? defaultLocale;
     const slug = prefix ? path.slice(prefix.length + 1) || '/' : path;
     const group =
@@ -31,7 +34,10 @@ export function page(site: SiteConfig, route: Route, base: string) {
             ? slug
             : 'neutral:' + path);
     const error = /^\/(404|500)(\.html)?\/?$/.test(slug);
+    const discoverable =
+        route.public ?? (site.extends.kind === 'website' || slug === '/');
     const indexable =
+        discoverable &&
         (site.indexing ?? site.extends.indexing) &&
         route.indexing !== false &&
         !error;
@@ -56,6 +62,7 @@ export function page(site: SiteConfig, route: Route, base: string) {
             )
         );
     return {
+        discoverable,
         canonicalUrl: canonical.href,
         alias,
         ...route,
@@ -80,6 +87,7 @@ export function translations(
     if (
         site.i18n === false ||
         site.alternateLanguages === false ||
+        !p.discoverable ||
         p.error ||
         p.alias ||
         (xml && options(site.sitemap).includeAlternates === false)
@@ -88,6 +96,7 @@ export function translations(
     const siblings = pages.filter(
         other =>
             other.group === p.group &&
+            other.discoverable &&
             !other.alias &&
             (!xml || other.listed) &&
             other.indexable === p.indexable

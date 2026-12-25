@@ -19,7 +19,7 @@ function key(node: Element) {
             (attr(node, 'property') ?? attr(node, 'name'))?.toLowerCase()
         );
     if (node.tagName === 'link') {
-        const rel = attr(node, 'rel');
+        const rel = attr(node, 'rel')?.toLowerCase();
         if (rel !== 'alternate' || attr(node, 'hreflang')) return 'link:' + rel;
     }
     return '';
@@ -51,6 +51,7 @@ export function documentInfo(html: string) {
         title: title && 'value' in title ? title.value : undefined,
         lang: attr(root, 'lang'),
         canonical: canonical && attr(canonical, 'href'),
+        themeColor: content('theme-color'),
         image: content('og:image'),
         width: Number(content('og:image:width')) || undefined,
         height: Number(content('og:image:height')) || undefined,
@@ -140,6 +141,12 @@ export function render(
 ) {
     const tags: string[] = [];
     const owned = new Set<string>(['title', 'meta:robots', 'link:sitemap']);
+    if (!p.discoverable || p.error) owned.add('link:canonical');
+    if (
+        !p.discoverable ||
+        (site.i18n !== false && site.alternateLanguages !== false)
+    )
+        owned.add('link:alternate');
     if (site.openGraph !== false) {
         for (const name of [
             'og:locale:alternate',
@@ -191,9 +198,11 @@ export function render(
               ? doc.robots
               : 'noindex,nofollow'
     );
-    meta('theme-color', site.theme?.color);
+    if (site.theme?.color || (site.manifest !== false && !doc.themeColor))
+        meta('theme-color', site.theme?.color ?? '#131b24');
     meta('color-scheme', site.theme?.colorScheme);
-    if (site.canonical !== false && !p.error) link('canonical', p.canonicalUrl);
+    if (site.canonical !== false && p.discoverable && !p.error)
+        link('canonical', p.canonicalUrl);
     const siblings = translations(site, p, pages);
     for (const t of siblings) link('alternate', t.url, { hreflang: t.locale });
     const fallback = siblings.find(

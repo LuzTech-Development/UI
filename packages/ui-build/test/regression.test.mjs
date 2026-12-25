@@ -333,3 +333,235 @@ test('Vite dev serves metadata and generated assets without writing production f
         await server.close();
     }
 });
+
+test('application discovery is limited to locale roots and explicit public entries', async t => {
+    const f = await setup(t);
+    for (const lang of ['en-us', 'pt-br'])
+        for (const path of ['', 'account/42/', 'help/']) {
+            await f.write(
+                lang + '/' + path + 'index.html',
+                '<html><head><link rel="canonical" href="./"><link rel="alternate" hreflang="en-US" href="/old/"></head></html>'
+            );
+        }
+    await f.run({
+        extends: application(),
+        indexing: true,
+        sitemap: true,
+        routes: ['en-us', 'pt-br'].map(l => ({
+            path: '/' + l + '/help/',
+            public: true
+        }))
+    });
+    for (const path of [
+        'index.html',
+        'en-us/index.html',
+        'en-us/help/index.html'
+    ])
+        assert.match(await f.read(path), /rel="canonical"/);
+    const privatePage = await f.read('en-us/account/42/index.html');
+    assert.doesNotMatch(privatePage, /canonical|hreflang/);
+    assert.match(privatePage, /noindex/);
+    assert.doesNotMatch(await f.read('sitemap-0.xml'), /account/);
+});
+test('a sitemap provider cannot make a private entry public', async t => {
+    const f = await setup(t);
+    await f.run({
+        routes: [{ path: '/', public: false }],
+        sitemap: {
+            routes: async () => [
+                { path: '/', public: true },
+                { path: '/info/' }
+            ]
+        }
+    });
+    assert.doesNotMatch(await f.read(), /canonical/);
+    assert.match(await f.read(), /noindex/);
+    assert.equal((await f.read('sitemap-0.xml')).match(/<loc>/g).length, 1);
+});
+test('stale hreflang disappears without removing feed links', async t => {
+    const f = await setup(
+        t,
+        '<link rel="alternate" hreflang="pt-BR" href="/pt-br/"><link rel="alternate" type="application/rss+xml" href="/feed">',
+        'en-us/index.html'
+    );
+    await f.run({ routes: [{ path: '/pt-br/', indexing: false }] });
+    assert.doesNotMatch(await f.read(), /hreflang/);
+    assert.match(await f.read(), /rss\+xml/);
+});
+test('single-language metadata and install icons respect the host and independent install variant', async t => {
+    const f = await setup(t);
+    await f.write(
+        'mark.svg',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><circle cx="256" cy="256" r="120" fill="currentColor"/></svg>'
+    );
+    const cfg = {
+        i18n: false,
+        title: { 'pt-BR': 'Teste', 'en-US': 'English' },
+        openGraph: {
+            image: { source: { 'en-US': '/en.png', 'pt-BR': '/pt.png' } }
+        },
+        icon: { source: 'dist/mark.svg', variants: ['black'] },
+        manifest: { icons: { variant: 'white' } },
+        theme: { background: '#0a0d10' }
+    };
+    await f.run(cfg);
+    const html = await f.read();
+    assert.match(html, /<title>English/);
+    assert.match(html, /og:locale" content="en_US"/);
+    assert.match(html, /en.png/);
+    assert.match(html, /theme-color" content="#131b24"/);
+    assert.equal(JSON.parse(await f.read('site.webmanifest')).lang, 'en-US');
+    for (const file of ['apple-touch-icon.png', 'icon-maskable-512.png']) {
+        const stats = await sharp(f.path(file)).stats();
+        assert.ok(stats.channels[0].max > 245 && stats.channels[0].min < 20);
+    }
+    await f.write('index.html', '<html><head></head></html>');
+    await f.run({ ...cfg, locale: 'en-US' });
+    assert.match(await f.read(), /<title>English/);
+});
+test('transparent padding does not hide fixed white or black favicon artwork', async t => {
+    const f = await setup(t);
+    for (const fill of ['#fff', '#000']) {
+        await f.write(
+            'symbol.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><circle cx="256" cy="256" r="100" fill="' +
+                fill +
+                '"/></svg>'
+        );
+        await f.run({ favicon: { icon: { source: 'dist/symbol.svg' } } });
+        for (const file of [
+            'favicon.svg',
+            'favicon-dark.svg',
+            'favicon-32x32.png'
+        ]) {
+            const { min, max } = (await sharp(f.path(file)).stats())
+                .channels[0];
+            assert.ok(max - min > 200, file);
+        }
+    }
+});
+test('preset veto and empty sitemap provide diagnostics', async t => {
+    const f = await setup(t);
+    const warn = t.mock.method(console, 'warn', () => {});
+    await f.run({ extends: application(), sitemap: true });
+    await f.run({ sitemap: { exclude: ['/'] } });
+    assert.match(warn.mock.calls[0].arguments[0], /indexing is disabled/);
+    assert.match(warn.mock.calls[1].arguments[0], /No eligible URLs/);
+});
+test('custom catalog fonts do not inherit the official font license', async t => {
+    const f = await setup(t);
+    const bg = await sharp({
+        create: { width: 10, height: 10, channels: 3, background: 'red' }
+    })
+        .png()
+        .toBuffer();
+    t.mock.method(globalThis, 'fetch', async url =>
+        url.pathname.endsWith('.json')
+            ? Response.json({ icons: {} })
+            : url.pathname.endsWith('.ttf')
+              ? new Response('fixture', {
+                    headers: { 'content-type': 'font/ttf' }
+                })
+              : new Response(bg, { headers: { 'content-type': 'image/png' } })
+    );
+    await updateAssets(
+        {
+            ...basic,
+            openGraph: true,
+            assets: { catalog: 'https://custom.example/icons.json' }
+        },
+        f.root
+    );
+    assert.equal(
+        JSON.parse(await readFile(join(f.root, 'assets.lock.json'), 'utf8'))
+            .font.license,
+        'See source catalog'
+    );
+});
+test('Vite+ resolves virtual catalog URLs under a deployment prefix', async t => {
+    const f = await setup(t);
+    await f.write(
+        'index.html',
+        '<html><head></head><body><script type="module">import assets from "virtual:luztech-assets";document.body.dataset.icon=assets.icons.console.color[64]</script></body></html>'
+    );
+    const png = await sharp({
+        create: { width: 64, height: 64, channels: 3, background: 'blue' }
+    })
+        .png()
+        .toBuffer();
+    await f.write('brand/icons/console/64x/color.png', png);
+    await plusBuild({
+        root: f.outDir,
+        base: '/demo/',
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [
+            luztech({
+                ...basic,
+                assets: {
+                    directory: 'brand',
+                    icons: {
+                        console: {
+                            catalog: 'console',
+                            variants: ['color'],
+                            sizes: [64]
+                        }
+                    }
+                }
+            })
+        ]
+    });
+    const [name] = await readdir(f.path('dist/assets/brand'));
+    const js = (await readdir(f.path('dist/assets'))).find(x =>
+        x.endsWith('.js')
+    );
+    assert.ok(
+        (await f.read('dist/assets/' + js)).includes(
+            '/demo/assets/brand/' + name
+        )
+    );
+    assert.deepEqual(await readFile(f.path('dist/assets/brand/' + name)), png);
+});
+test('Vite dev keeps noindex across navigation and evicts obsolete shards', async t => {
+    const f = await setup(t);
+    for (const path of ['draft', 'other'])
+        await f.write(
+            path + '/index.html',
+            '<html><head><meta name="robots" content="noindex"></head></html>'
+        );
+    const server = await createServer({
+        root: f.outDir,
+        configFile: false,
+        logLevel: 'silent',
+        optimizeDeps: { noDiscovery: true },
+        server: { watch: null, hmr: false, host: '127.0.0.1', port: 0 },
+        plugins: [
+            luztech({
+                ...basic,
+                routes: [{ path: '/draft/' }, { path: '/other/' }]
+            })
+        ]
+    });
+    try {
+        await server.listen();
+        const get = p =>
+            fetch(
+                'http://127.0.0.1:' + server.httpServer.address().port + '/' + p
+            );
+        await (await get('draft/')).text();
+        assert.doesNotMatch(await (await get('sitemap-0.xml')).text(), /draft/);
+        await (await get('other/')).text();
+        assert.doesNotMatch(await (await get('robots.txt')).text(), /Sitemap/);
+        assert.doesNotMatch(
+            await (await get('sitemap-0.xml')).text(),
+            /<urlset/
+        );
+        await f.write('other/index.html', '<html><head></head></html>');
+        await (await get('other/')).text();
+        const xml = await (await get('sitemap-0.xml')).text();
+        assert.match(xml, /other/);
+        assert.doesNotMatch(xml, /draft/);
+    } finally {
+        await server.close();
+    }
+});

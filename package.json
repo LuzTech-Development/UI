@@ -26,6 +26,7 @@
     "verify:ssg": "node scripts/verify-ssg.mjs",
     "verify:pack": "node scripts/verify-pack.mjs",
     "verify:dev": "node scripts/verify-dev.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
     "format:ui-build": "prettier --check \"packages/ui-build/{src,test}/**/*.{ts,mjs}\" packages/ui-build/{package,tsconfig}.json packages/ui-build/README.md scripts/verify-*.mjs site.config.mjs astro.config.mjs docs/examples/site.routes.ts docs/{site,contracts}.md .github/workflows/ui-build.yml"
   },
   "dependencies": {
@@ -48,9 +49,10 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@luztech/ui-build": "workspace:*",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "@luztech/ui-build": "workspace:*"
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

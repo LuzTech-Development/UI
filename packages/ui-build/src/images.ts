@@ -177,10 +177,24 @@ async function variantSVG(
             .resize(448, 448, { fit: 'contain', background: 'transparent' })
             .png()
             .toBuffer();
-        const stats = await sharp(art).stats();
-        const light =
-            stats.channels.slice(0, 3).reduce((sum, c) => sum + c.mean, 0) >
-            3 * 128;
+        // Transparent padding should not influence the contrast of visible ink.
+        const pixels = await sharp(art)
+            .toColourspace('srgb')
+            .ensureAlpha()
+            .raw()
+            .toBuffer();
+        let weight = 0,
+            luminance = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+            const alpha = pixels[i + 3];
+            weight += alpha;
+            luminance +=
+                alpha *
+                (0.2126 * pixels[i] +
+                    0.7152 * pixels[i + 1] +
+                    0.0722 * pixels[i + 2]);
+        }
+        const light = luminance > 128 * weight;
         const backing = light ? '#131b24' : 'white';
         return svg(
             '<rect width="512" height="512" fill="' +
@@ -314,7 +328,7 @@ export async function buildIcons(
     }
     if (site.manifest === false) return;
     const cfg = options(site.manifest);
-    const primary = await master(icon.variants[0]);
+    const primary = await master(cfg.icons?.variant ?? icon.variants[0]);
     const bg = site.theme?.background ?? '#ffffff';
     const icons = [];
     for (const size of new Set([192, 512, ...(cfg.icons?.sizes ?? [])])) {

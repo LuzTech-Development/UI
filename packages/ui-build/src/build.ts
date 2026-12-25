@@ -4,6 +4,7 @@ import { buildIcons } from './images.js';
 import { faviconPlan } from './favicon.js';
 import {
     defineSite,
+    discoveryPlan,
     localized,
     languages,
     options,
@@ -38,6 +39,11 @@ export async function buildSite(site: SiteConfig, config: BuildOptions) {
     const inputs = new Map<string, string>();
     for (const file of files) inputs.set(file, await state.input(file));
     const outputs = await prepare(site, config, inputs);
+    if (
+        discoveryPlan(site).sitemap &&
+        !outputs.has(resolve(dir, 'sitemap-index.xml'))
+    )
+        console.warn('[ui-build] No eligible URLs. Skipping sitemap.');
     await state.commit(outputs);
     return [...outputs.keys()].map(file => relative(dir, file));
 }
@@ -45,7 +51,11 @@ export async function buildSite(site: SiteConfig, config: BuildOptions) {
 export async function prepare(
     site: SiteConfig,
     config: BuildOptions,
-    inputs: Map<string, string>
+    inputs: Map<string, string>,
+    observed?: Map<
+        string,
+        Pick<ReturnType<typeof documentInfo>, 'lang' | 'canonical' | 'noIndex'>
+    >
 ) {
     defineSite(site);
     const root = resolve(config.root ?? process.cwd());
@@ -73,6 +83,10 @@ export async function prepare(
         routes.set(path, {
             ...previous,
             ...route,
+            public:
+                previous?.public === false
+                    ? false
+                    : (route.public ?? previous?.public),
             indexing:
                 previous?.indexing === false
                     ? false
@@ -80,20 +94,30 @@ export async function prepare(
         });
     }
     const docs = [];
+    const metadata = new Map(observed);
     for (const [file, html] of inputs) {
+        const info = documentInfo(html);
         const path = normalize(site, '/' + file.split(sep).join('/'));
         if (!resolve(dir, file).startsWith(dir + sep))
             throw new Error('Invalid HTML input');
-        const info = documentInfo(html);
+        metadata.set(file, info);
+        docs.push({ file, info, path });
+    }
+    for (const [file, info] of metadata) {
+        const path = normalize(site, '/' + file.split(sep).join('/'));
         const route: Route = {
             path: path as Route['path'],
             ...routes.get(path)
         };
+        if (site.i18n === false && !route.locale) {
+            const lang = info.lang?.toLowerCase().split('-')[0];
+            route.locale =
+                lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : site.locale;
+        }
         if (info.noIndex) route.indexing = false;
         if (info.canonical && !route.canonical)
             route.canonical = info.canonical;
         routes.set(path, route);
-        docs.push({ file, info, path });
     }
     const inventory = new Map(
         Array.from(routes, ([path, r]) => [path, page(site, r, base)])
@@ -109,7 +133,13 @@ export async function prepare(
     const icons = await buildIcons(site, root, emit, fav);
     if (icons) {
         const cfg = options(site.manifest);
-        const locale = languages(site).defaultLocale;
+        const locale =
+            site.i18n === false
+                ? (site.locale ??
+                  inventory.get('/')?.locale ??
+                  pages[0]?.locale ??
+                  languages(site).defaultLocale)
+                : languages(site).defaultLocale;
         const scope = cfg.scope ?? base;
         const start = cfg.startUrl ?? base;
         const scopeUrl = new URL(scope, site.origin);
@@ -157,5 +187,10 @@ export async function prepare(
             render(site, base, p, groups.get(p.group)!, info, links, image)
         );
     }
+    for (const {
+        file,
+        info: { noIndex, canonical, lang }
+    } of docs)
+        observed?.set(file, { noIndex, canonical, lang });
     return outputs;
 }

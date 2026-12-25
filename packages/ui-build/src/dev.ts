@@ -27,7 +27,25 @@ export function development(
         Record<string, MiddlewareHandler>;
     let root: string, base: string, dir: string;
     const generated = new Map<string, string | Buffer>();
-    async function generate(pathname?: string, html?: string) {
+    // Store only discovery decisions, never bodies or request-specific markup.
+    const observed = new Map<
+        string,
+        {
+            noIndex: boolean;
+            canonical: string | undefined;
+            lang: string | undefined;
+        }
+    >();
+    let pending = Promise.resolve();
+    function generate(pathname?: string, html?: string) {
+        const job = pending.then(() => refresh(pathname, html));
+        pending = job.then(
+            () => {},
+            () => {}
+        );
+        return job;
+    }
+    async function refresh(pathname?: string, html?: string) {
         const inputs = new Map<string, string>();
         const route = pathname?.startsWith(base)
             ? pathname.slice(base.length)
@@ -40,8 +58,13 @@ export function development(
         const outputs = await prepare(
             { ...site, routes },
             { root, base, outDir: dir },
-            inputs
+            inputs,
+            observed
         );
+        for (const path of generated.keys()) {
+            if (/^sitemap-(index|[0-9]+)\.xml$/.test(path.slice(base.length)))
+                generated.delete(path);
+        }
         for (const [output, data] of outputs) {
             if (extname(output) !== '.html')
                 generated.set(
@@ -102,7 +125,23 @@ export function development(
                 });
             }
             await generate();
-            server.middlewares.use((req, res, next) => {
+            const invalidate = (event: string, source: string) => {
+                if (!['add', 'change', 'unlink'].includes(event)) return;
+                const file = relative(root, source).replaceAll('\\', '/');
+                if (file.endsWith('.html')) observed.delete(file);
+                else if (astroRoutes && /\.(astro|mdx?|tsx?)$/.test(file))
+                    observed.clear();
+                else return;
+                void generate().catch(err =>
+                    server.config.logger.error(String(err))
+                );
+            };
+            server.watcher.on('all', invalidate);
+            server.httpServer?.once('close', () => {
+                server.watcher.off('all', invalidate);
+            });
+            server.middlewares.use(async (req, res, next) => {
+                await pending;
                 const path = req.url?.split('?')[0] ?? '';
                 const data = generated.get(path);
                 if (data === undefined) return next();

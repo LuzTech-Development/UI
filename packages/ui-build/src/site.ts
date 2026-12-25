@@ -7,6 +7,7 @@ type Feature<T> = boolean | T;
 export type Route = {
     path: `/${string}`;
     locale?: Locale;
+    public?: boolean;
     translationKey?: string;
     canonical?: string;
     title?: Text;
@@ -21,6 +22,7 @@ export type SiteConfig = {
     origin: `https://${string}`;
     title?: Text;
     shortName?: string;
+    locale?: Locale;
     author?: string;
     description?: Text;
     i18n?: Feature<{
@@ -60,7 +62,11 @@ export type SiteConfig = {
         scope?: string;
         display?: 'standalone' | 'fullscreen' | 'minimal-ui' | 'browser';
         orientation?: 'any' | 'portrait' | 'landscape';
-        icons?: { sizes?: readonly number[]; maskable?: boolean };
+        icons?: {
+            variant?: IconVariant;
+            sizes?: readonly number[];
+            maskable?: boolean;
+        };
         apple?: { touchIcon?: number; capable?: boolean; title?: string };
     }>;
     assets?: Feature<{
@@ -138,7 +144,7 @@ export function defineSite<const T extends SiteConfig>(config: T): T {
         new Set(locales).size !== locales.length
     )
         throw new Error('Invalid locale configuration');
-    if (config.indexing === false && config.sitemap)
+    if (!(config.indexing ?? config.extends.indexing) && config.sitemap)
         console.warn('Ignoring sitemap because indexing is disabled');
     return config;
 }
@@ -162,7 +168,7 @@ export function languages(site: SiteConfig) {
     const config = options(site.i18n);
     const locales: readonly Locale[] =
         site.i18n === false
-            ? ['pt-BR']
+            ? [site.locale ?? 'pt-BR']
             : (config.locales ?? ['pt-BR', 'en-US']);
     return { locales, defaultLocale: config.defaultLocale ?? locales[0] };
 }

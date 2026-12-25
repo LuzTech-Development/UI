@@ -49,6 +49,8 @@ function requested(site: SiteConfig) {
     }
     const theme = typeof site.favicon === 'object' ? site.favicon : {};
     if (
+        (site.manifest !== false &&
+            options(site.manifest).icons?.variant?.startsWith('color')) ||
         (icon &&
             (!('variants' in icon) ||
                 icon.variants.some(v => v.startsWith('color')))) ||
@@ -202,7 +204,7 @@ export async function updateAssets(site: SiteConfig, root = process.cwd()) {
             width: meta?.width,
             height: meta?.height,
             license:
-                key === 'font'
+                key === 'font' && url.href === official
                     ? 'OFL-1.1'
                     : url.href === official
                       ? 'https://github.com/LuzTech-Development/UI/blob/main/TRADEMARKS.md'
