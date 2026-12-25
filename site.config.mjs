@@ -1,0 +1,25 @@
+// @ts-check
+import { defineSite } from '@luztech/ui-build';
+import { website } from '@luztech/ui-build/presets';
+
+// The catalog is produced here. Never fetch the previous deployment to build it.
+export default defineSite({
+  extends: website(),
+  name: 'Typography',
+  origin: 'https://ui.luztech.dev.br',
+  i18n: { locales: ['en-US', 'pt-BR'], defaultLocale: 'en-US' },
+  theme: { color: '#0a0d10', background: '#0a0d10', colorScheme: 'dark' },
+  assets: { directory: 'public' },
+  icon: {
+    source: 'public/icons/typography.svg',
+    variants: ['color-inverted']
+  },
+  favicon: true,
+  manifest: { apple: { title: 'LuzTech Typography' } },
+  openGraph: {
+    siteName: 'LuzTech Development',
+    image: {
+      source: { 'en-US': '/og-image-en.png', 'pt-BR': '/og-image-pt.png' }
+    }
+  }
+});

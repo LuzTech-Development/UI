@@ -1,6 +1,6 @@
 # Integration contracts
 
-Proposed interfaces for the [migration](migration.md). These examples describe the intended API and are not yet installable.
+The [ui-build package](../packages/ui-build/README.md) is available locally. Runtime components and hooks remain part of the [migration proposal](migration.md).
 
 ## One site configuration
 
@@ -66,7 +66,7 @@ export default defineConfig({
 });
 ```
 
-Test Vite and Vite+ separately. The plugin injects safe public metadata into initial HTML via transformIndexHtml. A single SPA shell has one crawler-visible preview. Distinct previews require separate HTML responses or prerendered routes.
+Test Vite and Vite+ separately. The build plugin updates emitted HTML in writeBundle. A single SPA shell has one crawler-visible preview. Distinct previews require separate HTML responses or prerendered routes.
 
 Mount LocaleProvider with the resolved locale configuration from site.i18n. Expose locale, setLocale, t and formatters through useLocale. Inject router bindings from the host. Update title and document language on navigation. Exclude login callbacks from automatic redirects. Never put session information, access tokens or private page data into social cards.
 

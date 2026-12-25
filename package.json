@@ -10,23 +10,25 @@
   },
   "packageManager": "pnpm@12.14.0",
   "engines": {
-    "node": ">=20.3.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "node scripts/generate-assets-if-stale.mjs && astro dev",
-    "build": "node scripts/generate-assets.mjs && astro check && astro build && node scripts/cleanup-build-artifacts.mjs",
+    "dev": "pnpm run build:tools && node scripts/generate-assets-if-stale.mjs && astro dev",
+    "build": "pnpm run build:tools && node scripts/generate-assets.mjs && astro check && astro build && node scripts/cleanup-build-artifacts.mjs",
     "preview": "astro preview",
-    "check": "astro check",
-    "sync": "astro sync",
+    "check": "pnpm run build:tools && astro check",
+    "sync": "pnpm run build:tools && astro sync",
     "astro": "astro",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:tools": "pnpm --filter @luztech/ui-build build",
+    "test:ui-build": "pnpm --filter @luztech/ui-build test",
+    "verify:ssg": "node scripts/verify-ssg.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "3.7.8",
     "@editframe/elements": "0.61.11",
     "@editframe/react": "0.61.11",
     "@editframe/vite-plugin": "0.61.2",
@@ -45,6 +47,7 @@
   "devDependencies": {
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1"
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "@luztech/ui-build": "workspace:*"
   }
 }
