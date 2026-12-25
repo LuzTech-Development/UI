@@ -1,6 +1,6 @@
 # @luztech-development/ui-build
 
-See the [GitHub Packages installation guide](https://github.com/LuzTech-Development/UI/blob/main/docs/packages.md) for scope mapping and authentication.
+This package is private. See the [GitHub Packages installation guide](https://github.com/LuzTech-Development/UI/blob/main/docs/packages.md) for scope mapping and authentication.
 
 Install `@luztech-development/ui` at the exact same version as this package. It is a required peer shared with the application.
 

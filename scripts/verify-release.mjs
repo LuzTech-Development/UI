@@ -11,6 +11,7 @@ import {
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { checkPrivatePackage } from './verify-visibility.mjs';
 
 const registry = 'https://npm.pkg.github.com';
 const repo = 'LuzTech-Development/UI';
@@ -48,10 +49,34 @@ function consume(pkg, file) {
         );
         const consumer = createRequire(root);
         const installed = join(cwd, 'node_modules', pkg.name);
-        assert.equal(
-            JSON.parse(readFileSync(join(installed, 'package.json'))).version,
-            pkg.version
+        const actual = JSON.parse(
+            readFileSync(join(installed, 'package.json'))
         );
+        assert.equal(actual.name, pkg.name);
+        assert.equal(actual.version, pkg.version);
+        if (pkg.name === uiName) {
+            assert.equal(
+                consumer(uiName + '/i18n').parseLocale('pt-br'),
+                'pt-BR'
+            );
+        }
+        if (pkg.name.endsWith('/ui-build')) {
+            checkPeer(actual, version);
+            const peer = JSON.parse(
+                readFileSync(join(cwd, 'node_modules', uiName, 'package.json'))
+            );
+            assert.equal(peer.version, version);
+            assert.equal(
+                createRequire(join(installed, 'package.json')).resolve(
+                    uiName + '/i18n'
+                ),
+                consumer.resolve(uiName + '/i18n')
+            );
+            assert.equal(
+                consumer(pkg.name + '/presets').website().kind,
+                'website'
+            );
+        }
         for (const [key, path] of Object.entries(pkg.exports)) {
             const entry = pkg.name + key.slice(1);
             assert.equal(consumer.resolve(entry), join(installed, path));
@@ -76,13 +101,8 @@ async function checkRegistry(key, before) {
             headers: { Authorization: 'Bearer ' + process.env.GH_TOKEN }
         }
     );
-    if (before && response.status === 404) return false;
-    assert.equal(response.status, 200);
-    const data = await response.json();
-    assert.equal(data.repository?.full_name, repo);
+    if (!(await checkPrivatePackage(response, key, repo, before))) return false;
     if (before) {
-        // A retry may find a first public release awaiting its visibility change.
-        if (key === 'ui-theme') assert.equal(data.visibility, 'private');
         const versions = JSON.parse(
             execFileSync('npm', [
                 'view',
@@ -93,26 +113,15 @@ async function checkRegistry(key, before) {
                 registry
             ])
         );
-        const exists = [versions].flat().includes(version);
-        if (!exists && key !== 'ui-theme')
-            assert.equal(data.visibility, 'public');
-        return exists;
+        return [versions].flat().includes(version);
     }
-    assert.equal(
-        data.visibility,
-        key === 'ui-theme' ? 'private' : 'public',
-        key === 'ui-theme'
-            ? 'Expected a private theme'
-            : 'Set only ' +
-                  key +
-                  ' to Public in GitHub Package settings and run verify again.'
-    );
+    return true;
 }
 
 function pack(key, dir) {
     const pkg = manifest(key);
     const theme = key === 'ui-theme';
-    const access = theme ? 'restricted' : 'public';
+    const access = 'restricted';
     run('pnpm', ['--filter', pkg.name, 'pack', '--pack-destination', dir]);
     const file = join(
         dir,
@@ -134,16 +143,20 @@ function pack(key, dir) {
             !JSON.stringify(packed).includes('@luztech-development/ui-theme')
         );
     if (key === 'ui-build') checkPeer(packed, version);
-    run('npm', [
-        'publish',
-        file,
-        '--dry-run',
-        '--ignore-scripts',
-        '--registry',
-        registry,
-        '--access',
-        access
-    ]);
+    // npm publish --dry-run still queries the registry and rejects existing versions.
+    const [report] = JSON.parse(
+        execFileSync('npm', [
+            'pack',
+            file,
+            '--dry-run',
+            '--offline',
+            '--ignore-scripts',
+            '--json'
+        ])
+    );
+    assert.equal(report.name, pkg.name);
+    assert.equal(report.version, pkg.version);
+    console.log('Verified offline archive', report.name, report.version);
     if (key !== 'ui-build') consume(pkg, file);
 }
 
@@ -167,6 +180,7 @@ function checkGroup() {
         [targets.map(key => manifest(key).name).sort()]
     );
     assert.deepEqual(config.ignore, []);
+    assert.equal(config.access, 'restricted');
     assert.match(version, /^\d+\.\d+\.\d+$/);
     for (const key of targets) {
         const pkg = manifest(key);
@@ -175,7 +189,7 @@ function checkGroup() {
         assert.ok(!pkg.private);
         assert.deepEqual(pkg.publishConfig, {
             registry,
-            access: key === 'ui-theme' ? 'restricted' : 'public'
+            access: 'restricted'
         });
     }
     checkPeer(manifest('ui-build'), 'workspace:*');

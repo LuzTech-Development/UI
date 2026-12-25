@@ -16,7 +16,7 @@ This repository was previously named Typography. The reference site is the
 starting point for a shared Astro and React design system. The site resolves its packages from the local workspace.
 [@luztech-development/ui](packages/ui/README.md) provides neutral runtime components, language utilities
 and metadata. [@luztech-development/ui-build](packages/ui-build/README.md) processes static output.
-The separate [color theme](packages/ui-theme/README.md) targets private GitHub Packages distribution.
+All three packages, including the [color theme](packages/ui-theme/README.md), are private on GitHub Packages.
 See [GitHub Packages](docs/packages.md) for release order, authentication and visibility checks. Browser tests for developer components use an isolated fixture under fixtures/ui, outside the public site.
 
 - [Workspace structure and migration stages](docs/migration.md)

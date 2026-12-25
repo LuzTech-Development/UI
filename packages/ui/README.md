@@ -1,6 +1,6 @@
 # @luztech-development/ui
 
-See the [GitHub Packages installation guide](https://github.com/LuzTech-Development/UI/blob/main/docs/packages.md) for scope mapping and authentication.
+This package is private. See the [GitHub Packages installation guide](https://github.com/LuzTech-Development/UI/blob/main/docs/packages.md) for scope mapping and authentication.
 
 Fluent 2 Astro and React controls, language tools and page metadata. The MIT package contains no logos, font files, official theme, build plugin or Node dependencies. Import the entry points you use. Astro and React are optional peers. No global stylesheet is required.
 
