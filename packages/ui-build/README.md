@@ -2,6 +2,8 @@
 
 See the [GitHub Packages installation guide](https://github.com/LuzTech-Development/UI/blob/main/docs/packages.md) for scope mapping and authentication.
 
+Install `@luztech-development/ui` at the exact same version as this package. It is a required peer shared with the application.
+
 Build-time metadata, icons and discovery for static Astro and Vite output. ESM with TypeScript declarations. The UI workspace consumes the local package directly.
 
 ```ts

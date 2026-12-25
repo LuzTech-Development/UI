@@ -55,14 +55,15 @@ try {
             private: true,
             type: 'module',
             packageManager,
-            dependencies: { [pkg.name]: 'file:' + file }
+            dependencies: {
+                [pkg.name]: 'file:' + file,
+                [ui.name]: 'file:' + uiTarball
+            }
         })
     );
     await writeFile(
         join(dir, 'pnpm-workspace.yaml'),
-        "overrides:\n  '@luztech-development/ui': 'file:" +
-            uiTarball +
-            "'\nallowBuilds:\n  sharp: true\n"
+        'autoInstallPeers: false\nstrictPeerDependencies: true\nallowBuilds:\n  sharp: true\n'
     );
     execFileSync('pnpm', ['install', '--prefer-offline'], {
         cwd: dir,
