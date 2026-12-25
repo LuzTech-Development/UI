@@ -47,6 +47,8 @@ test('favicon fallback precedes both scheme-specific SVGs', () => {
     const [fallback, light, dark] = faviconPlan();
     assert.equal(fallback.link.href, '/favicon-32x32.png');
     assert.equal('media' in fallback.link, false);
+    assert.ok('media' in light.link && 'media' in dark.link);
+    assert.ok('variant' in light && 'variant' in dark);
     assert.equal(light.link.media, '(prefers-color-scheme: light)');
     assert.equal(dark.link.media, '(prefers-color-scheme: dark)');
     assert.equal(light.variant, 'black');
@@ -55,6 +57,7 @@ test('favicon fallback precedes both scheme-specific SVGs', () => {
         { light: 'color', dark: 'color-inverted' },
         '/docs/'
     );
+    assert.ok('variant' in custom[2]);
     assert.equal(custom[2].variant, 'color-inverted');
     assert.equal(custom[2].link.href, '/docs/favicon-dark.svg');
     assert.deepEqual(faviconPlan(false), []);
