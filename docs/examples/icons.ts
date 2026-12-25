@@ -3,7 +3,7 @@ type Color = 'black' | 'white' | 'color';
 export type IconVariant = Color | `${Color}-inverted`;
 export type IconSize = 16 | 32 | 64 | 128 | 180 | 192 | 256 | 512 | 1024;
 
-type Source =
+export type IconSource =
     | {
           catalog: 'clean' | 'name';
           recipe?: never;
@@ -19,7 +19,7 @@ type Source =
           source?: never;
       };
 
-export type IconConfig = Source & {
+export type IconConfig = IconSource & {
     variants: readonly [IconVariant, ...IconVariant[]];
     sizes?: readonly [IconSize, ...IconSize[]];
     inverted?: never;

@@ -23,7 +23,6 @@ export const site = {
     themeColor: '#242424',
     backgroundColor: '#ffffff',
     icon: { source: './assets/product.svg', variants: ['color'] },
-    favicon: { light: 'black', dark: 'white' },
     install: { id: '/', scope: '/', startUrl: '/', display: 'standalone' }
 } as const;
 ```
@@ -119,7 +118,17 @@ Run `node --test docs/examples/icons.test.ts` with Node 24. Check inference and 
 
 ## Adaptive favicons
 
-With a recolorable icon, enable favicons by default independently of Open Graph and installation. The [typed build plan](examples/favicon.ts) adds the requested variants to the render queue even if the general icon list omits them. Use the same descriptors in Astro SiteHead and Vite initial HTML. Set favicon to false to leave existing links untouched. Avoid duplicate tags when migrating a hand-written head.
+In the LuzTech preset, omitting `favicon` selects Clean even when the application icon is a Wordmark. The defaults are black for light tabs and white for dark tabs. Override only the fields that change. These settings leave the application icon, social cards and manifest alone. Keep the generic renderer brand-neutral.
+
+```ts
+faviconPlan(); // Clean with automatic contrast
+faviconPlan({ icon: { catalog: 'name' } }); // LuzTech with the same contrast
+faviconPlan({ icon: { source: './symbol.svg' } }); // local artwork
+faviconPlan({ dark: 'color' }); // Clean, black on light tabs
+faviconPlan(false); // no generated links
+```
+
+Pass the same options under `site.favicon`. The source needs no variants list. Choosing a Wordmark still triggers the approval warning. The [typed build plan](examples/favicon.ts) adds the requested variants to the render queue even if the general icon list omits them. Use the same descriptors in Astro SiteHead and Vite initial HTML. Set favicon to false to leave existing links untouched. Avoid duplicate tags when migrating a hand-written head.
 
 ```html
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

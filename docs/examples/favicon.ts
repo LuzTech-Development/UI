@@ -1,22 +1,29 @@
-import type { IconVariant } from './icons.ts';
+import { defineIcon, type IconSource, type IconVariant } from './icons.ts';
 
 export type Favicon =
     | false
     | {
-          light: IconVariant;
-          dark: IconVariant;
+          icon?: IconSource;
+          light?: IconVariant;
+          dark?: IconVariant;
       };
 
 // Build plan for a recolorable SVG. The renderer supplies the PNG fallback
 // with an opaque contrasting background, independently of the SVG variants.
-export function faviconPlan(
-    favicon: Favicon = { light: 'black', dark: 'white' },
-    base = '/'
-) {
+export function faviconPlan(favicon: Favicon = {}, base = '/') {
     if (favicon === false) return [];
+    const variants = {
+        light: favicon.light ?? 'black',
+        dark: favicon.dark ?? 'white'
+    } as const;
+    const icon = defineIcon({
+        ...(favicon.icon ?? { catalog: 'clean' }),
+        variants: [variants.light, variants.dark]
+    });
     const prefix = base.replace(/\/+$/, '') + '/';
     return [
         {
+            icon,
             link: {
                 rel: 'icon',
                 type: 'image/png',
@@ -25,7 +32,8 @@ export function faviconPlan(
             }
         },
         ...(['light', 'dark'] as const).map(scheme => ({
-            variant: favicon[scheme],
+            icon,
+            variant: variants[scheme],
             link: {
                 rel: 'icon',
                 type: 'image/svg+xml',

@@ -62,3 +62,31 @@ test('favicon fallback precedes both scheme-specific SVGs', () => {
     assert.equal(custom[2].link.href, '/docs/favicon-dark.svg');
     assert.deepEqual(faviconPlan(false), []);
 });
+
+test('favicon source and each scheme have independent defaults', () => {
+    for (const item of faviconPlan()) assert.equal(item.icon.catalog, 'clean');
+    for (const icon of [
+        { catalog: 'name' },
+        { source: './symbol.svg' }
+    ] as const) {
+        const plan = faviconPlan({ icon });
+        for (const item of plan)
+            assert.deepEqual(item.icon, {
+                ...icon,
+                variants: ['black', 'white']
+            });
+    }
+    const darkOnly = faviconPlan({ dark: 'color' });
+    assert.equal(darkOnly[0].icon.catalog, 'clean');
+    assert.deepEqual(darkOnly[0].icon.variants, ['black', 'color']);
+    assert.deepEqual(
+        faviconPlan({ light: 'white-inverted' })[0].icon.variants,
+        ['white-inverted', 'white']
+    );
+});
+
+test('an explicit Wordmark favicon warns once for all outputs', t => {
+    const warn = t.mock.method(console, 'warn', () => {});
+    faviconPlan({ icon: { recipe: 'luztech-wordmark', text: 'Analytics' } });
+    assert.equal(warn.mock.callCount(), 1);
+});
