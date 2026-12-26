@@ -1,7 +1,7 @@
 import { webLightTheme, webDarkTheme } from '@fluentui/tokens';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const names =
-    'home settings add dismiss arrow_left arrow_right edit delete save more_horizontal chevron_down search person document calendar checkmark warning info copy arrow_download mail alert apps folder navigation color text_font image grid panel_left list checkmark_circle error_circle eye filter'.split(
+    'home settings add dismiss arrow_left arrow_right edit delete save more_horizontal chevron_down search person document calendar checkmark warning info copy arrow_download desktop_arrow_down mail alert apps folder navigation color text_font image grid panel_left list checkmark_circle error_circle eye filter'.split(
         ' '
     );
 const icons = {};

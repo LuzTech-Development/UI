@@ -164,7 +164,20 @@ test('controls preserve accessible names and links without JS', () => {
         ),
         /href="\/en-us\/"/
     );
-    assert.match(render(h(InstallPrompt, { locale: 'en-US' })), /hidden/);
+    const plain = render(h(InstallPrompt, { locale: 'en-US' }));
+    assert.match(plain, /hidden/);
+    assert.match(plain, />Install app<\/button>/);
+    const icon = render(h(InstallPrompt, { locale: 'pt-BR', variant: 'icon' }));
+    for (const tag of ['button', 'summary']) {
+        assert.match(
+            icon,
+            new RegExp(
+                '<' +
+                    tag +
+                    '[^>]*title="Instalar aplicativo"[^>]*aria-label="Instalar aplicativo"[^>]*><svg'
+            )
+        );
+    }
 });
 
 import {

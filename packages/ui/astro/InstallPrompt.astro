@@ -1,18 +1,25 @@
 ---
 import { labels, type Locale } from '@luztech-development/ui/i18n';
+import Icon from './Icon.astro';
 interface Props {
+    variant?: 'text' | 'icon';
     locale: Locale;
     class?: string;
 }
-const { locale, class: className } = Astro.props;
+const { locale, class: className, variant = 'text' } = Astro.props;
+const icon = variant === 'icon';
+const label = labels[locale].install;
+const attrs = icon ? { title: label, 'aria-label': label } : {};
 ---
 
 <lt-install>
-    <button hidden type="button" class={className}>
-        {labels[locale].install}
+    <button hidden type="button" class={className} {...attrs}>
+        {icon ? <Icon name="desktopArrowDown" size={24} /> : label}
     </button>
-    <details hidden class={className}>
-        <summary>{labels[locale].install}</summary>
+    <details hidden class={icon ? undefined : className}>
+        <summary class={icon ? className : undefined} {...attrs}>
+            {icon ? <Icon name="desktopArrowDown" size={24} /> : label}
+        </summary>
         <p>{labels[locale].ios}</p>
     </details>
 </lt-install>

@@ -1,6 +1,6 @@
 {
   "name": "@luztech-development/ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "Framework-neutral locale and metadata helpers with optional Astro and React components",
