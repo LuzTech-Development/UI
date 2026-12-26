@@ -1,6 +1,6 @@
 {
   "name": "@luztech-development/ui-build",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Build-time metadata, icons, installation and discovery for static Astro and Vite sites",
   "license": "MIT",

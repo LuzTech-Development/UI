@@ -1,6 +1,6 @@
 {
   "name": "@luztech-development/ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "license": "MIT",
   "description": "Framework-neutral locale and metadata helpers with optional Astro and React components",
@@ -36,7 +36,7 @@
     "./metadata/astro": "./astro/metadata.ts",
     "./tokens.css": "./tokens.css",
     "./install": "./dist/install.js",
-    "./icons": "./dist/icons.generated.js",
+    "./icons": "./dist/icons.js",
     "./select": "./dist/select.js",
     "./styles.css": "./styles.css",
     "./navigation": "./dist/navigation.js",
@@ -61,7 +61,7 @@
     "./astro/Skeleton": "./astro/Skeleton.astro"
   },
   "scripts": {
-    "build": "node scripts/fluent.mjs && tsc -p tsconfig.json",
+    "build": "node scripts/fluent.mjs && tsc -p tsconfig.json && node scripts/catalog.mjs",
     "test": "pnpm build && node --test test/*.test.mjs",
     "prepack": "pnpm build"
   },

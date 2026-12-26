@@ -218,3 +218,12 @@ Import `languageLinks` and `pagination` from `@luztech-development/ui/navigation
 Use `data-ui-motion` with fade, slide, scale, pulse or spin. The styles honor reduced motion. Use `reducedMotion()` from `@luztech-development/ui/motion` for custom transitions. Use `pnpm verify:controls` after installing Chromium for browser tests in the isolated fixture. It does not create routes on the reference website.
 
 From the workspace root run `pnpm test:ui` and `pnpm verify:ui`. The latter installs the packed archive into isolated consumers. To exercise the reference site run `pnpm build`, `pnpm verify:ssg`, `pnpm verify:dev`, `pnpm exec playwright install chromium` and `pnpm verify:browser`.
+
+### Fluent UI System Icons
+
+Import individual SVG strings from `@luztech-development/ui/icons`. For example,
+`import { Copy24Regular, ZoomIn24Filled } from '@luztech-development/ui/icons'`.
+Names follow the upstream file in PascalCase with size and style. Locale and
+direction folders add an uppercase suffix, such as `TextBold24RegularFR`.
+Use named imports so unused glyphs disappear from production bundles. The
+existing `icons` lookup and `IconName` retain the compact component palette.
