@@ -6,7 +6,7 @@ import {
     type Locale,
     type Alternates
 } from './i18n.js';
-import { Button } from './controls.js';
+import { Button, Icon } from './controls.js';
 export * from './controls.js';
 export function Card(props: ComponentPropsWithRef<'div'>) {
     return <div data-ui-card="" {...props} />;
@@ -90,22 +90,33 @@ export function LanguageSwitcher({
 import { useEffect, useRef } from 'react';
 import { bindInstall } from './install.js';
 export function InstallPrompt({
+    variant = 'text',
     locale,
     className
 }: {
     locale: Locale;
+    variant?: 'text' | 'icon';
     className?: string;
 }) {
+    const label = labels[locale].install;
+    const icon = variant === 'icon';
+    const attrs = icon ? { title: label, 'aria-label': label } : {};
+    const content = icon ? <Icon name="desktopArrowDown" size={24} /> : label;
     const button = useRef<HTMLButtonElement>(null);
     const instructions = useRef<HTMLDetailsElement>(null);
     useEffect(() => bindInstall(button.current!, instructions.current!), []);
     return (
         <>
-            <Button hidden ref={button} className={className}>
-                {labels[locale].install}
+            <Button hidden ref={button} className={className} {...attrs}>
+                {content}
             </Button>
-            <details hidden ref={instructions} className={className}>
-                <summary>{labels[locale].install}</summary>
+            <details
+                hidden
+                ref={instructions}
+                className={icon ? undefined : className}>
+                <summary className={icon ? className : undefined} {...attrs}>
+                    {content}
+                </summary>
                 <p>{labels[locale].ios}</p>
             </details>
         </>

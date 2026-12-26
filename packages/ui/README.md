@@ -61,7 +61,7 @@ const site = { name: 'Example', origin: 'https://example.org' };
         />
         <Field id="email" label="Email" type="email" />
         <Button type="submit">Save</Button>
-        <InstallPrompt {locale} />
+        <InstallPrompt {locale} variant="icon" />
     </body>
 </html>
 ```
@@ -119,7 +119,7 @@ Both adapters export the following controls. For Astro pages with only a few com
 | Select, Field                     | Labeled native form controls. Select adds accent-insensitive search, option keywords and keyboard navigation with JavaScript. Field associates errors and descriptions.                            |
 | Card, Badge, ErrorBox, MessageBar | Content grouping and status feedback. Pass semantic tones and keep business status mappings in the host.                                                                                           |
 | Spinner, Skeleton                 | Loading indicators. Provide a localized label for the spinner.                                                                                                                                     |
-| LanguageSwitcher, InstallPrompt   | Locale links, saved choices and capability-dependent installation.                                                                                                                                 |
+| LanguageSwitcher, InstallPrompt   | Locale links, saved choices and capability-dependent installation. InstallPrompt defaults to text. Use `variant="icon"` in Astro or React for a localized icon button and iOS summary.             |
 
 ### React
 
