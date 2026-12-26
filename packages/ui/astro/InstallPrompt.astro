@@ -1,6 +1,6 @@
 ---
 import { labels, type Locale } from '@luztech-development/ui/i18n';
-import Icon from './Icon.astro';
+import { DesktopArrowDown24Regular } from '@luztech-development/ui/icons';
 interface Props {
     variant?: 'text' | 'icon';
     locale: Locale;
@@ -9,16 +9,20 @@ interface Props {
 const { locale, class: className, variant = 'text' } = Astro.props;
 const icon = variant === 'icon';
 const label = labels[locale].install;
+const glyph = DesktopArrowDown24Regular.replace(
+    '<svg ',
+    '<svg aria-hidden="true" fill="currentColor" '
+);
 const attrs = icon ? { title: label, 'aria-label': label } : {};
 ---
 
 <lt-install>
     <button hidden type="button" class={className} {...attrs}>
-        {icon ? <Icon name="desktopArrowDown" size={24} /> : label}
+        {icon ? <Fragment set:html={glyph} /> : label}
     </button>
     <details hidden class={icon ? undefined : className}>
         <summary class={icon ? className : undefined} {...attrs}>
-            {icon ? <Icon name="desktopArrowDown" size={24} /> : label}
+            {icon ? <Fragment set:html={glyph} /> : label}
         </summary>
         <p>{labels[locale].ios}</p>
     </details>
